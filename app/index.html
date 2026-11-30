@@ -37,6 +37,9 @@
         <span class="pill-divider">/</span>
         <span>徽章 <strong id="nav-badges">0</strong></span>
       </div>
+      <button id="btn-open-gallery" class="btn-light" title="瀏覽全部 145 件 Three.js 3D GLB 教學模型">
+        🏛 145 模型館
+      </button>
       <button id="btn-toggle-atlas" class="btn-light" title="在 3D 群島探索與全覽帳本目錄之間切換">
         🗺 全覽索引表
       </button>
@@ -144,6 +147,9 @@
   <!-- 視圖三：單元互動工作區（依學科自動套用製圖台 / 實驗台 / 田野卷宗版面） -->
   <section id="unit-workspace" class="unit-workspace hidden"></section>
 
+  <!-- 視圖四：全學科 145 件 Three.js 3D 模型館 -->
+  <section id="gallery-view" class="atlas-index-view hidden"></section>
+
   <!-- 學習與迷思診斷儀表板 Modal -->
   <div id="diagnostics-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="diag-title">
     <div class="modal-card">
@@ -166,8 +172,9 @@
   <!-- Toast 通知氣泡 -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-  <!-- Three.js 3D 世界與 7 大立體教學模型（ES Modules） -->
+  <!-- Three.js 3D 世界、145 GLB 模型檢視器與 7 大立體教學模型（ES Modules） -->
   <script type="module" src="js/world/islands-3d.js"></script>
+  <script type="module" src="js/models/glb-viewer-3d.js"></script>
   <script type="module" src="js/models/lab-3d-models.js"></script>
 
   <!-- 核心引擎腳本 -->

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import JuniorGLBViewer from './glb-viewer-3d.js';
 
 /**
  * 國中知識群島 — 7 大可信 3D 立體教學模型模組
@@ -3060,19 +3061,79 @@ const MODEL_BUILDERS = {
 
 const JuniorLab3D = {
   hasModel(unitId) {
-    return Object.prototype.hasOwnProperty.call(MODEL_BUILDERS, unitId);
+    return Object.prototype.hasOwnProperty.call(MODEL_BUILDERS, unitId) ||
+      JuniorGLBViewer.hasUnitModels(unitId);
   },
 
   getMeta(unitId) {
-    return MODEL_META[unitId] ? { ...MODEL_META[unitId] } : null;
+    if (MODEL_META[unitId]) {
+      return { ...MODEL_META[unitId] };
+    }
+    if (JuniorGLBViewer.hasUnitModels(unitId)) {
+      const ids = JuniorGLBViewer.UNIT_MODEL_MAP[unitId] || [];
+      return {
+        title: `Three.js 3D 實體教學模型（${ids.join(' / ')}）`,
+        subtitle: '拖曳 360° 旋轉、縮放檢視高解析 PBR 立體模型細節',
+        hint: '左鍵拖曳旋轉・右鍵平移・滾輪縮放'
+      };
+    }
+    return null;
   },
 
   mount(unitId, containerEl) {
     const builder = MODEL_BUILDERS[unitId];
-    const meta = MODEL_META[unitId];
-    if (!builder || !containerEl) {
+    const meta = this.getMeta(unitId);
+    const hasGlb = JuniorGLBViewer.hasUnitModels(unitId);
+    if ((!builder && !hasGlb) || !containerEl) {
       return function noop() {};
     }
+
+    // 同時擁有「TRELLIS.2 GLB 實體模型」與「互動參數 3D 實驗台」的 7 個旗艦單元：提供雙模式切換，預設優先展示實建 GLB
+    if (builder && hasGlb) {
+      containerEl.innerHTML =
+        '<div class="glb-submode-bar">' +
+          '<button type="button" class="btn-light active" data-sub="glb">🧊 3D 實體模型 (GLB)</button>' +
+          '<button type="button" class="btn-light" data-sub="sim">🧪 互動參數 3D 實驗台</button>' +
+        '</div>' +
+        '<div class="glb-submode-host"></div>';
+      const host = containerEl.querySelector('.glb-submode-host');
+      const btns = containerEl.querySelectorAll('.glb-submode-bar button');
+      let activeCleanup = null;
+
+      function switchSub(mode) {
+        if (typeof activeCleanup === 'function') {
+          activeCleanup();
+          activeCleanup = null;
+        }
+        host.innerHTML = '';
+        btns.forEach((b) => b.classList.toggle('active', b.dataset.sub === mode));
+        if (mode === 'glb') {
+          activeCleanup = JuniorGLBViewer.mountUnitModels(unitId, host);
+        } else {
+          try {
+            const c = builder(host, MODEL_META[unitId]);
+            activeCleanup = typeof c === 'function' ? c : null;
+          } catch (err) {
+            activeCleanup = createFallbackUI(host, meta, err && err.message ? err.message : '初始化例外');
+          }
+        }
+      }
+
+      btns.forEach((b) => b.addEventListener('click', () => switchSub(b.dataset.sub)));
+      switchSub('glb');
+
+      return function cleanup() {
+        if (typeof activeCleanup === 'function') {
+          activeCleanup();
+          activeCleanup = null;
+        }
+      };
+    }
+
+    if (hasGlb) {
+      return JuniorGLBViewer.mountUnitModels(unitId, containerEl);
+    }
+
     try {
       const cleanup = builder(containerEl, meta);
       return typeof cleanup === 'function' ? cleanup : function noop() {};

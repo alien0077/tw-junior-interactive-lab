@@ -30,6 +30,7 @@
     var worldCompassDock = document.getElementById('world-compass-dock');
     var catalogView = document.getElementById('catalog-view');
     var workspaceView = document.getElementById('unit-workspace');
+    var galleryView = document.getElementById('gallery-view');
     var unitGrid = document.getElementById('unit-grid');
 
     var navXp = document.getElementById('nav-xp');
@@ -39,6 +40,7 @@
 
     var btnHome = document.getElementById('btn-home');
     var btnBackCatalog = document.getElementById('btn-back-catalog');
+    var btnOpenGallery = document.getElementById('btn-open-gallery');
     var btnToggleAtlas = document.getElementById('btn-toggle-atlas');
     var btnOpenAtlasHud = document.getElementById('btn-open-atlas-from-hud');
     var btnBackWorldAtlas = document.getElementById('btn-back-world-from-atlas');
@@ -301,10 +303,15 @@
       currentView = 'world';
       workspaceView.classList.add('hidden');
       workspaceView.innerHTML = '';
+      if (galleryView) {
+        galleryView.classList.add('hidden');
+        galleryView.innerHTML = '';
+      }
       catalogView.classList.add('hidden');
       worldView.classList.remove('hidden');
       btnBackCatalog.classList.add('hidden');
       btnToggleAtlas.textContent = '🗺 全覽索引表';
+      if (btnOpenGallery) btnOpenGallery.classList.remove('active');
       if (worldController) {
         worldController.setPaused(false);
         worldController.resize();
@@ -325,10 +332,15 @@
       if (worldController) worldController.setPaused(true);
       workspaceView.classList.add('hidden');
       workspaceView.innerHTML = '';
+      if (galleryView) {
+        galleryView.classList.add('hidden');
+        galleryView.innerHTML = '';
+      }
       worldView.classList.add('hidden');
       catalogView.classList.remove('hidden');
       btnBackCatalog.classList.add('hidden');
       btnToggleAtlas.textContent = '🏝 回到 3D 群島';
+      if (btnOpenGallery) btnOpenGallery.classList.remove('active');
       renderAtlasLedger();
       updateNavMetrics();
       global.scrollTo({ top: 0, behavior: 'smooth' });
@@ -349,11 +361,40 @@
       global.__juniorPendingInitialStage = initialStage || 'ENGAGE';
       worldView.classList.add('hidden');
       catalogView.classList.add('hidden');
+      if (galleryView) {
+        galleryView.classList.add('hidden');
+        galleryView.innerHTML = '';
+      }
       workspaceView.classList.remove('hidden');
       btnBackCatalog.classList.remove('hidden');
       btnToggleAtlas.textContent = '🗺 全覽索引表';
+      if (btnOpenGallery) btnOpenGallery.classList.remove('active');
       workspaceView.innerHTML = '';
       currentUnmount = mod.mount(workspaceView);
+      global.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showGalleryView() {
+      if (!galleryView) return;
+      if (typeof currentUnmount === 'function') {
+        currentUnmount();
+        currentUnmount = null;
+      }
+      currentView = 'gallery';
+      if (worldController) worldController.setPaused(true);
+      worldView.classList.add('hidden');
+      catalogView.classList.add('hidden');
+      workspaceView.classList.add('hidden');
+      workspaceView.innerHTML = '';
+      galleryView.classList.remove('hidden');
+      btnBackCatalog.classList.remove('hidden');
+      btnToggleAtlas.textContent = '🗺 全覽索引表';
+      if (btnOpenGallery) btnOpenGallery.classList.add('active');
+      if (global.JuniorGLBViewer && typeof global.JuniorGLBViewer.mountGallery === 'function') {
+        currentUnmount = global.JuniorGLBViewer.mountGallery(galleryView);
+      } else {
+        galleryView.innerHTML = '<div style="padding:32px;text-align:center;">⏳ 正在載入 Three.js 145 模型館模組，請稍候重試…</div>';
+      }
       global.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -451,6 +492,15 @@
     btnBackCatalog.addEventListener('click', showWorldView);
     btnBackWorldAtlas.addEventListener('click', showWorldView);
     btnOpenAtlasHud.addEventListener('click', showAtlasView);
+    if (btnOpenGallery) {
+      btnOpenGallery.addEventListener('click', function () {
+        if (currentView === 'gallery') {
+          showWorldView();
+        } else {
+          showGalleryView();
+        }
+      });
+    }
     btnToggleAtlas.addEventListener('click', function () {
       if (currentView === 'atlas') {
         showWorldView();
@@ -561,7 +611,8 @@
     global.JuniorApp = {
       goHome: showWorldView,
       openUnit: openUnit,
-      showAtlas: showAtlasView
+      showAtlas: showAtlasView,
+      showGallery: showGalleryView
     };
 
     buildCompassDock();

@@ -1,0 +1,1311 @@
+{
+  "count": 145,
+  "compression": "meshopt+webp1024",
+  "models": [
+    {
+      "unit_id": "ART-001",
+      "title": "視覺藝術與色彩",
+      "category": "ART",
+      "categoryLabel": "藝術",
+      "file": "assets/models/ART-001.glb",
+      "size_bytes": 3142336,
+      "sha256": "d9265c601223fa22eab412ce0fd77cddf1e4db22ede810434cc7556d49188223"
+    },
+    {
+      "unit_id": "ART-002",
+      "title": "音樂節奏與聽覺",
+      "category": "ART",
+      "categoryLabel": "藝術",
+      "file": "assets/models/ART-002.glb",
+      "size_bytes": 2573296,
+      "sha256": "0bdb4660f104712375a81b87210eb8470a33a503774ffbb2358ac33ba48f1241"
+    },
+    {
+      "unit_id": "ART-003",
+      "title": "表演藝術與舞臺",
+      "category": "ART",
+      "categoryLabel": "藝術",
+      "file": "assets/models/ART-003.glb",
+      "size_bytes": 3471436,
+      "sha256": "3281d99c61361f5aa042e78c4f1e7ea7fe532c425c8e91b92f21b653a03db5d7"
+    },
+    {
+      "unit_id": "ART-004",
+      "title": "美感、文化與創作",
+      "category": "ART",
+      "categoryLabel": "藝術",
+      "file": "assets/models/ART-004.glb",
+      "size_bytes": 2910848,
+      "sha256": "315e59e4fdc092964f0de20316989d3edc0d765e6f9f23afbb14492b9f0de76f"
+    },
+    {
+      "unit_id": "CHI-001",
+      "title": "字音、字形、字義與語境",
+      "category": "CHI",
+      "categoryLabel": "國文",
+      "file": "assets/models/CHI-001.glb",
+      "size_bytes": 2815940,
+      "sha256": "84e7fbc64d2018d4d9db9abd42f5a4025c128bd71776e7262d1c8e44dc0d906a"
+    },
+    {
+      "unit_id": "CHI-002",
+      "title": "詞語、成語、慣用語",
+      "category": "CHI",
+      "categoryLabel": "國文",
+      "file": "assets/models/CHI-002.glb",
+      "size_bytes": 2504116,
+      "sha256": "b99ec3d025acbd38269c19d85a2fbb56cbf92a0779c0c0b57411f8d86563de66"
+    },
+    {
+      "unit_id": "CHI-003",
+      "title": "句法、標點與語病",
+      "category": "CHI",
+      "categoryLabel": "國文",
+      "file": "assets/models/CHI-003.glb",
+      "size_bytes": 2507488,
+      "sha256": "7d59b5e5c7a2aa1a3a73f3ba9793403a332297f3fed2d8786afe71a25ec9f066"
+    },
+    {
+      "unit_id": "CHI-004",
+      "title": "修辭與文學表現",
+      "category": "CHI",
+      "categoryLabel": "國文",
+      "file": "assets/models/CHI-004.glb",
+      "size_bytes": 2856692,
+      "sha256": "cd55e52ec26b1586ab1dd9650383982a66a0e065eaf50cdc6aeca7261deafc99"
+    },
+    {
+      "unit_id": "CHI-005",
+      "title": "段落主旨、文章結構",
+      "category": "CHI",
+      "categoryLabel": "國文",
+      "file": "assets/models/CHI-005.glb",
+      "size_bytes": 3105140,
+      "sha256": "9a6d03f7c487e999d958c07e2f170268a3f507a9aad8c9d74941900d77aae080"
+    },
+    {
+      "unit_id": "CHI-006",
+      "title": "推論、觀點、證據與閱讀策略",
+      "category": "CHI",
+      "categoryLabel": "國文",
+      "file": "assets/models/CHI-006.glb",
+      "size_bytes": 2414180,
+      "sha256": "55d576ec953621423c8805d0cd6a21404e4ca0b0ebb1c75ae65616cce6e8d98a"
+    },
+    {
+      "unit_id": "CHI-007",
+      "title": "文言語詞、句式與語譯",
+      "category": "CHI",
+      "categoryLabel": "國文",
+      "file": "assets/models/CHI-007.glb",
+      "size_bytes": 2977088,
+      "sha256": "3a67ecd4e8642d7d213c66e105c3e4edff2fccdc62beca5b1caaf380ebaf2522"
+    },
+    {
+      "unit_id": "CHI-008",
+      "title": "古典詩詞與意象",
+      "category": "CHI",
+      "categoryLabel": "國文",
+      "file": "assets/models/CHI-008.glb",
+      "size_bytes": 2434032,
+      "sha256": "c684f806527018690c859090588a5d567a7b69502bbc993e44bb30695c08354f"
+    },
+    {
+      "unit_id": "CHI-009",
+      "title": "現代散文、小說與敘事",
+      "category": "CHI",
+      "categoryLabel": "國文",
+      "file": "assets/models/CHI-009.glb",
+      "size_bytes": 2873588,
+      "sha256": "ad6ed79720f0199bee722e417c5279c8f56ef0649e244869401fceb30b75a0a1"
+    },
+    {
+      "unit_id": "CHI-010",
+      "title": "說明、議論與論證",
+      "category": "CHI",
+      "categoryLabel": "國文",
+      "file": "assets/models/CHI-010.glb",
+      "size_bytes": 2358600,
+      "sha256": "d12425c06c07c566a7889d6b3832bd07c67895993579d704fe6c5870149ab474"
+    },
+    {
+      "unit_id": "CHI-011",
+      "title": "實用閱讀、圖表與媒體識讀",
+      "category": "CHI",
+      "categoryLabel": "國文",
+      "file": "assets/models/CHI-011.glb",
+      "size_bytes": 3455988,
+      "sha256": "891559ac4304babcbf8c8d1b7cf93fd2c5567867d87f30ed11606ffb64cd7d2f"
+    },
+    {
+      "unit_id": "CHI-012",
+      "title": "寫作構思、修訂與表達",
+      "category": "CHI",
+      "categoryLabel": "國文",
+      "file": "assets/models/CHI-012.glb",
+      "size_bytes": 2251408,
+      "sha256": "a2463693bf7bb1691517b4d886beff6608daec3736d26f338749a67e7cc844be"
+    },
+    {
+      "unit_id": "CIV-001",
+      "title": "個人、家庭、學校與社會角色",
+      "category": "CIV",
+      "categoryLabel": "社會・公民",
+      "file": "assets/models/CIV-001.glb",
+      "size_bytes": 2959720,
+      "sha256": "24a4e6961a382830027a5e0a2edaea05d363b9b19582243fb64af7cdd93179f2"
+    },
+    {
+      "unit_id": "CIV-002",
+      "title": "文化、認同、多元與平等",
+      "category": "CIV",
+      "categoryLabel": "社會・公民",
+      "file": "assets/models/CIV-002.glb",
+      "size_bytes": 2894000,
+      "sha256": "6d3fe8a7d3375b9c31a50051d31e9f1fcbf01b3268db2b41280205cb70d17c1b"
+    },
+    {
+      "unit_id": "CIV-003",
+      "title": "人權、自由、尊嚴與基本權",
+      "category": "CIV",
+      "categoryLabel": "社會・公民",
+      "file": "assets/models/CIV-003.glb",
+      "size_bytes": 2630108,
+      "sha256": "1235c6157897c7a283067f6759466f6546cc1028c3b8c121d3972b88ae4e2fa6"
+    },
+    {
+      "unit_id": "CIV-004",
+      "title": "法律、規範、責任與救濟",
+      "category": "CIV",
+      "categoryLabel": "社會・公民",
+      "file": "assets/models/CIV-004.glb",
+      "size_bytes": 2500348,
+      "sha256": "eaf28f8b4035a0ef4d24812aad7bad72dec35198abc784b6bef1adca1d522609"
+    },
+    {
+      "unit_id": "CIV-005",
+      "title": "憲政、民主、選舉與政府",
+      "category": "CIV",
+      "categoryLabel": "社會・公民",
+      "file": "assets/models/CIV-005.glb",
+      "size_bytes": 2575408,
+      "sha256": "950a0bdba502e6ee928b526ca27fa20baca63c2f7c01748b53f22655c2373c38"
+    },
+    {
+      "unit_id": "CIV-006",
+      "title": "公共議題、媒體與公民參與",
+      "category": "CIV",
+      "categoryLabel": "社會・公民",
+      "file": "assets/models/CIV-006.glb",
+      "size_bytes": 2508020,
+      "sha256": "6ca3c2e5736e119a473ce1fba3db54042c25ce52fb448f8f1e368dc74983cbb1"
+    },
+    {
+      "unit_id": "CIV-007",
+      "title": "需求、稀少性、選擇與機會成本",
+      "category": "CIV",
+      "categoryLabel": "社會・公民",
+      "file": "assets/models/CIV-007.glb",
+      "size_bytes": 2404280,
+      "sha256": "48b1eb5abb87a1d086a5164f82e57e435e10a867449a9a7ff65707e1f62d45c7"
+    },
+    {
+      "unit_id": "CIV-008",
+      "title": "市場、供需、價格與競爭",
+      "category": "CIV",
+      "categoryLabel": "社會・公民",
+      "file": "assets/models/CIV-008.glb",
+      "size_bytes": 2668500,
+      "sha256": "75b0015b3f0dde3941d50be76c1e7924d62d3b8f3969cbe13d92d92dcb7b7090"
+    },
+    {
+      "unit_id": "CIV-009",
+      "title": "消費、儲蓄、金融與風險",
+      "category": "CIV",
+      "categoryLabel": "社會・公民",
+      "file": "assets/models/CIV-009.glb",
+      "size_bytes": 3148528,
+      "sha256": "91c2e7e4e89f29b727055df3fc6ec06b65d88bbfb5b5ed1fabc2821db9d2deb8"
+    },
+    {
+      "unit_id": "CIV-010",
+      "title": "勞動、企業、政府與租稅",
+      "category": "CIV",
+      "categoryLabel": "社會・公民",
+      "file": "assets/models/CIV-010.glb",
+      "size_bytes": 3280096,
+      "sha256": "e869f7d93671e5e98844dccebdfedac92af445e5ae0c097094fb19706aa42805"
+    },
+    {
+      "unit_id": "CIV-011",
+      "title": "國際合作、衝突與全球公民",
+      "category": "CIV",
+      "categoryLabel": "社會・公民",
+      "file": "assets/models/CIV-011.glb",
+      "size_bytes": 2611440,
+      "sha256": "7bf8d7b57539885bc92a5ed78f43880b868ee4ceea2e93991fd1b3c5f53b44b5"
+    },
+    {
+      "unit_id": "ENG-001",
+      "title": "字母、拼讀與發音",
+      "category": "ENG",
+      "categoryLabel": "英文",
+      "file": "assets/models/ENG-001.glb",
+      "size_bytes": 2607216,
+      "sha256": "1febc60746d43f3e8b0ea016829b9559f7185dba6e336484c08914f32ffc5d73"
+    },
+    {
+      "unit_id": "ENG-002",
+      "title": "核心詞彙、搭配詞與語境",
+      "category": "ENG",
+      "categoryLabel": "英文",
+      "file": "assets/models/ENG-002.glb",
+      "size_bytes": 2478536,
+      "sha256": "73cfee659a2a77cf83ab80ee8eada9fcb3f872af2d7615d4bfa18f1b82092868"
+    },
+    {
+      "unit_id": "ENG-003",
+      "title": "句型、語序與基本文法",
+      "category": "ENG",
+      "categoryLabel": "英文",
+      "file": "assets/models/ENG-003.glb",
+      "size_bytes": 3052264,
+      "sha256": "f8f6bc45eb0fe0e05a13f56eebdfba3517b48d9b8a4ecd98eae07f857e94b506"
+    },
+    {
+      "unit_id": "ENG-004",
+      "title": "時態、時間線與動詞形式",
+      "category": "ENG",
+      "categoryLabel": "英文",
+      "file": "assets/models/ENG-004.glb",
+      "size_bytes": 2209860,
+      "sha256": "6116d95ea0f8d2ce297dc2ebb3066f427453dfdb95245deb8629e0e35403cb33"
+    },
+    {
+      "unit_id": "ENG-005",
+      "title": "疑問、否定、比較與情態",
+      "category": "ENG",
+      "categoryLabel": "英文",
+      "file": "assets/models/ENG-005.glb",
+      "size_bytes": 2284312,
+      "sha256": "aed9ce784cf50ba2e1f3e10259115509be90e4077cc6476514b3c9aadbc16d56"
+    },
+    {
+      "unit_id": "ENG-006",
+      "title": "聽力抓重點與推論",
+      "category": "ENG",
+      "categoryLabel": "英文",
+      "file": "assets/models/ENG-006.glb",
+      "size_bytes": 3231728,
+      "sha256": "86a6124571a694e6a6ed7150e18b81b2b0120233af58d3bef5f6a2a5906583c5"
+    },
+    {
+      "unit_id": "ENG-007",
+      "title": "口說、重音與情境對話",
+      "category": "ENG",
+      "categoryLabel": "英文",
+      "file": "assets/models/ENG-007.glb",
+      "size_bytes": 2763856,
+      "sha256": "a9ceca94b334697f49b9bb08d30ab3cacc10d27dd77fb3a930b67d02b2798c21"
+    },
+    {
+      "unit_id": "ENG-008",
+      "title": "短文閱讀、資訊檢索與推論",
+      "category": "ENG",
+      "categoryLabel": "英文",
+      "file": "assets/models/ENG-008.glb",
+      "size_bytes": 2802684,
+      "sha256": "2efa8f16d2a097ae2c288794b51a5ceb405620104b6a4693f90871a367bf72c9"
+    },
+    {
+      "unit_id": "ENG-009",
+      "title": "圖表、公告、信件與實用英語",
+      "category": "ENG",
+      "categoryLabel": "英文",
+      "file": "assets/models/ENG-009.glb",
+      "size_bytes": 3114112,
+      "sha256": "674419570d2e7e6bf2730d8a922d97c3f79d64dd54b06dbb7cda7712e3d3ae5e"
+    },
+    {
+      "unit_id": "ENG-010",
+      "title": "寫句、短文及修訂",
+      "category": "ENG",
+      "categoryLabel": "英文",
+      "file": "assets/models/ENG-010.glb",
+      "size_bytes": 2377192,
+      "sha256": "2c424963a66f9d9d76a45d641546e15d471576ffe72bef4ad4c3080e8491185f"
+    },
+    {
+      "unit_id": "GEO-001",
+      "title": "方位、比例尺、座標與地圖判讀",
+      "category": "GEO",
+      "categoryLabel": "社會・地理",
+      "file": "assets/models/GEO-001.glb",
+      "size_bytes": 2849320,
+      "sha256": "14f59ac5e348ed7a487aa61ce96f89cb23d8ecdf00abb5720701647341bef6c6"
+    },
+    {
+      "unit_id": "GEO-002",
+      "title": "等高線、地形與地貌",
+      "category": "GEO",
+      "categoryLabel": "社會・地理",
+      "file": "assets/models/GEO-002.glb",
+      "size_bytes": 3911888,
+      "sha256": "0b6a390ec20029f39b3a588177738268fde39394289c8097ddad9fecf89cf8c5"
+    },
+    {
+      "unit_id": "GEO-003",
+      "title": "氣候圖、自然環境與生態帶",
+      "category": "GEO",
+      "categoryLabel": "社會・地理",
+      "file": "assets/models/GEO-003.glb",
+      "size_bytes": 4347896,
+      "sha256": "575f63cff339f6d0703cd246de2573e9738af2de02f23a1d7e2710d1f3bea24f"
+    },
+    {
+      "unit_id": "GEO-004",
+      "title": "人口分布、遷移與都市化",
+      "category": "GEO",
+      "categoryLabel": "社會・地理",
+      "file": "assets/models/GEO-004.glb",
+      "size_bytes": 2660748,
+      "sha256": "8af68f577be6e156ee33445feaeeffa88ff86adffd1f548f0e5b7601f5af728b"
+    },
+    {
+      "unit_id": "GEO-005",
+      "title": "農業、工業、服務業與產業鏈",
+      "category": "GEO",
+      "categoryLabel": "社會・地理",
+      "file": "assets/models/GEO-005.glb",
+      "size_bytes": 3329584,
+      "sha256": "91a69ba7627eba13096e80430cf524cacb1acb2ff442073076ff42d8a8cd3dd0"
+    },
+    {
+      "unit_id": "GEO-006",
+      "title": "臺灣自然、人口與產業地理",
+      "category": "GEO",
+      "categoryLabel": "社會・地理",
+      "file": "assets/models/GEO-006.glb",
+      "size_bytes": 2966084,
+      "sha256": "5e9539c1df776591551a505cea10cede61da95aedfb3c91d3e500d4b421bd8ac"
+    },
+    {
+      "unit_id": "GEO-007",
+      "title": "中國與東亞區域地理",
+      "category": "GEO",
+      "categoryLabel": "社會・地理",
+      "file": "assets/models/GEO-007.glb",
+      "size_bytes": 2368952,
+      "sha256": "24508fb061eff346480a07cf8e868cdccdbdeee344bdb9e8a60406b97f4c73f0"
+    },
+    {
+      "unit_id": "GEO-008",
+      "title": "東南亞、南亞與西亞",
+      "category": "GEO",
+      "categoryLabel": "社會・地理",
+      "file": "assets/models/GEO-008.glb",
+      "size_bytes": 2649984,
+      "sha256": "d0d5382584d0f8f0974b61aeb96d438b6a0d34896f4a98959f240cbc910b2b29"
+    },
+    {
+      "unit_id": "GEO-009",
+      "title": "歐洲、美洲、非洲及大洋洲",
+      "category": "GEO",
+      "categoryLabel": "社會・地理",
+      "file": "assets/models/GEO-009.glb",
+      "size_bytes": 2911568,
+      "sha256": "2c3c23ff59a7fc97cea4c888d21e9302f420f23525cf8e4b5919066a0590cc12"
+    },
+    {
+      "unit_id": "GEO-010",
+      "title": "全球化、資源、環境與永續",
+      "category": "GEO",
+      "categoryLabel": "社會・地理",
+      "file": "assets/models/GEO-010.glb",
+      "size_bytes": 4159708,
+      "sha256": "b83a6cce405c2d91324d83c22cf8a0990859214ea5178037d65eaba705ec8334"
+    },
+    {
+      "unit_id": "HIS-001",
+      "title": "時間、年代與史料可信度",
+      "category": "HIS",
+      "categoryLabel": "社會・歷史",
+      "file": "assets/models/HIS-001.glb",
+      "size_bytes": 2245688,
+      "sha256": "cb3cebc32768272accbb83a4543199786c2eb0bcba34b29f1d86dea0730e99da"
+    },
+    {
+      "unit_id": "HIS-002",
+      "title": "臺灣史前、原住民族與早期交流",
+      "category": "HIS",
+      "categoryLabel": "社會・歷史",
+      "file": "assets/models/HIS-002.glb",
+      "size_bytes": 2493028,
+      "sha256": "020a61f0e7e6681ed9bd774ca5543734b2abe8d1345819a818e439fa18546743"
+    },
+    {
+      "unit_id": "HIS-003",
+      "title": "荷西、明鄭與清代臺灣",
+      "category": "HIS",
+      "categoryLabel": "社會・歷史",
+      "file": "assets/models/HIS-003.glb",
+      "size_bytes": 2291940,
+      "sha256": "0d3b55fb5f63142848c10347cc38f78e1eef21845f278984b9df21d91e24866b"
+    },
+    {
+      "unit_id": "HIS-004",
+      "title": "日治時期的統治與社會變遷",
+      "category": "HIS",
+      "categoryLabel": "社會・歷史",
+      "file": "assets/models/HIS-004.glb",
+      "size_bytes": 2390088,
+      "sha256": "c875fc3ff05535b33196f4ff031fbab5d84114104920bcb09d0bd243545262e9"
+    },
+    {
+      "unit_id": "HIS-005",
+      "title": "戰後臺灣、民主化與社會變遷",
+      "category": "HIS",
+      "categoryLabel": "社會・歷史",
+      "file": "assets/models/HIS-005.glb",
+      "size_bytes": 2786668,
+      "sha256": "bde9593ce914bb0c45c68894be15fc2f201a60a0d6e825a2b47ff8e2f76001b7"
+    },
+    {
+      "unit_id": "HIS-006",
+      "title": "中國古代文明與王朝制度",
+      "category": "HIS",
+      "categoryLabel": "社會・歷史",
+      "file": "assets/models/HIS-006.glb",
+      "size_bytes": 2546400,
+      "sha256": "87900e3bc1a328343ccb73209ad6a80e3e00bc5423d7f46b3f95e3f21c58da30"
+    },
+    {
+      "unit_id": "HIS-007",
+      "title": "近代中國、改革與革命",
+      "category": "HIS",
+      "categoryLabel": "社會・歷史",
+      "file": "assets/models/HIS-007.glb",
+      "size_bytes": 2467700,
+      "sha256": "a414205a0bd8417d21cdf290674a47c3ef73fbdf286c2018335aba23b96556f7"
+    },
+    {
+      "unit_id": "HIS-008",
+      "title": "東亞交流、文化與區域變化",
+      "category": "HIS",
+      "categoryLabel": "社會・歷史",
+      "file": "assets/models/HIS-008.glb",
+      "size_bytes": 2494144,
+      "sha256": "1bad2f7742cdb80e3368f760ff0020b434635754405e5c2c67be480d71c2b859"
+    },
+    {
+      "unit_id": "HIS-009",
+      "title": "世界古文明、宗教與帝國",
+      "category": "HIS",
+      "categoryLabel": "社會・歷史",
+      "file": "assets/models/HIS-009.glb",
+      "size_bytes": 2460488,
+      "sha256": "d6f9702b7e5b2460e9e0fbb731a122805881cac8da997478677cde294bc03c77"
+    },
+    {
+      "unit_id": "HIS-010",
+      "title": "近代世界革命、工業化與殖民",
+      "category": "HIS",
+      "categoryLabel": "社會・歷史",
+      "file": "assets/models/HIS-010.glb",
+      "size_bytes": 3008560,
+      "sha256": "721b3b6ba6f0aa8ac68ce2388784de6e5486d359d044fea9e2926628b9b600cc"
+    },
+    {
+      "unit_id": "HIS-011",
+      "title": "世界大戰、冷戰與全球化",
+      "category": "HIS",
+      "categoryLabel": "社會・歷史",
+      "file": "assets/models/HIS-011.glb",
+      "size_bytes": 2537488,
+      "sha256": "386b8a4c190652bdf68645179d32b667e0933651ccdf8bf8b7a39601a60c0415"
+    },
+    {
+      "unit_id": "HIS-012",
+      "title": "歷史解釋、因果與多元觀點",
+      "category": "HIS",
+      "categoryLabel": "社會・歷史",
+      "file": "assets/models/HIS-012.glb",
+      "size_bytes": 2272528,
+      "sha256": "3f7a80c3e169d8d190f882e024d06c236f2f9b92220754806d496bf6f4b238c5"
+    },
+    {
+      "unit_id": "HPE-001",
+      "title": "身體系統與運動安全",
+      "category": "HPE",
+      "categoryLabel": "健康與體育",
+      "file": "assets/models/HPE-001.glb",
+      "size_bytes": 3311072,
+      "sha256": "df67602c2abe0f758011934f285b6908cf70110ef8387b388130bb17ba0d0917"
+    },
+    {
+      "unit_id": "HPE-002",
+      "title": "體適能與運動技能",
+      "category": "HPE",
+      "categoryLabel": "健康與體育",
+      "file": "assets/models/HPE-002.glb",
+      "size_bytes": 2567888,
+      "sha256": "2f4b2761737a726f477620553eebb4561b3506ab6fd7d917769de6fe3872200f"
+    },
+    {
+      "unit_id": "HPE-003",
+      "title": "營養、疾病預防與健康生活",
+      "category": "HPE",
+      "categoryLabel": "健康與體育",
+      "file": "assets/models/HPE-003.glb",
+      "size_bytes": 3041932,
+      "sha256": "5cce28bbda48c7a9668b8bdf93fe88b15035ff28b33fed0d4ed9398070e59e02"
+    },
+    {
+      "unit_id": "HPE-004",
+      "title": "心理健康與人際關係",
+      "category": "HPE",
+      "categoryLabel": "健康與體育",
+      "file": "assets/models/HPE-004.glb",
+      "size_bytes": 2642704,
+      "sha256": "f53beb63ac3e89f60f118652298b69b01a09985716a523bb6ad0f04634200f31"
+    },
+    {
+      "unit_id": "INT-001",
+      "title": "自主學習與專題探究",
+      "category": "INT",
+      "categoryLabel": "綜合活動",
+      "file": "assets/models/INT-001.glb",
+      "size_bytes": 3672188,
+      "sha256": "5267e144cbb476133ddf22fb884f2ee79218945f46d3108eaa6a5225d6cb158c"
+    },
+    {
+      "unit_id": "INT-002",
+      "title": "生活管理與生涯探索",
+      "category": "INT",
+      "categoryLabel": "綜合活動",
+      "file": "assets/models/INT-002.glb",
+      "size_bytes": 3425348,
+      "sha256": "72f77300c6c2bf0351402ae46b3c829d01939fe037a1f8875702c41f2530a4e6"
+    },
+    {
+      "unit_id": "INT-003",
+      "title": "團隊合作、服務與戶外教育",
+      "category": "INT",
+      "categoryLabel": "綜合活動",
+      "file": "assets/models/INT-003.glb",
+      "size_bytes": 2660232,
+      "sha256": "0d0d924b5402016afc244a3a634dccfe8524627f1b67d5207a97c256486c7109"
+    },
+    {
+      "unit_id": "INT-004",
+      "title": "環境永續與生活實踐",
+      "category": "INT",
+      "categoryLabel": "綜合活動",
+      "file": "assets/models/INT-004.glb",
+      "size_bytes": 3187720,
+      "sha256": "505378ac2ad74b0f38ecfedd32ca7b2cdf32483c1cdd5a66f24c71206e0ea7e6"
+    },
+    {
+      "unit_id": "MAT-001",
+      "title": "整數、有理數、數線與絕對值",
+      "category": "MAT",
+      "categoryLabel": "數學",
+      "file": "assets/models/MAT-001.glb",
+      "size_bytes": 2177916,
+      "sha256": "7e0bdb5da05c734861878942b05cf5b5fef84464e2c2b2f97ed2176d2f048e9f"
+    },
+    {
+      "unit_id": "MAT-002",
+      "title": "指數、根式、科學記號與估算",
+      "category": "MAT",
+      "categoryLabel": "數學",
+      "file": "assets/models/MAT-002.glb",
+      "size_bytes": 2507136,
+      "sha256": "0eb5afdfb98c735f55bfc24d6afae07a566482152982abe4238d9fd18a15a089"
+    },
+    {
+      "unit_id": "MAT-003",
+      "title": "比、比例、百分率與單位換算",
+      "category": "MAT",
+      "categoryLabel": "數學",
+      "file": "assets/models/MAT-003.glb",
+      "size_bytes": 2601980,
+      "sha256": "fd8d0f6c358431f164436057cffecd9bf795aa37ee176343b857e4f6ce8190e7"
+    },
+    {
+      "unit_id": "MAT-004",
+      "title": "代數式、變數與運算律",
+      "category": "MAT",
+      "categoryLabel": "數學",
+      "file": "assets/models/MAT-004.glb",
+      "size_bytes": 2096688,
+      "sha256": "da5d540aed85416f06d74f08ad175e5d84ef5702958f62ae30d545de82e06d68"
+    },
+    {
+      "unit_id": "MAT-005",
+      "title": "一元一次方程式與不等式",
+      "category": "MAT",
+      "categoryLabel": "數學",
+      "file": "assets/models/MAT-005.glb",
+      "size_bytes": 2029852,
+      "sha256": "5f65e2be136f8aae0998674164ec5ceeeff3a54214701d62d976b80f0cbfe70d"
+    },
+    {
+      "unit_id": "MAT-006",
+      "title": "二元一次方程組",
+      "category": "MAT",
+      "categoryLabel": "數學",
+      "file": "assets/models/MAT-006.glb",
+      "size_bytes": 2603820,
+      "sha256": "4071dd79aab64b61c00f0d9a45b4430e10f78984543392dec2b76699be09bb3f"
+    },
+    {
+      "unit_id": "MAT-007",
+      "title": "多項式、乘法公式與因式分解",
+      "category": "MAT",
+      "categoryLabel": "數學",
+      "file": "assets/models/MAT-007.glb",
+      "size_bytes": 1929256,
+      "sha256": "7434e7be060e2769ad1e2648cbb6a5b0d5aabfcd6efb7b3d1ef305f38f2fbfbf"
+    },
+    {
+      "unit_id": "MAT-008",
+      "title": "一元二次方程式",
+      "category": "MAT",
+      "categoryLabel": "數學",
+      "file": "assets/models/MAT-008.glb",
+      "size_bytes": 1893184,
+      "sha256": "b3011b5d562dc674b37440556f62c3dd16ae4c18b92f0f58ab49d675525e2557"
+    },
+    {
+      "unit_id": "MAT-009",
+      "title": "函數、座標與一次函數",
+      "category": "MAT",
+      "categoryLabel": "數學",
+      "file": "assets/models/MAT-009.glb",
+      "size_bytes": 2453648,
+      "sha256": "b65dc60ee65af0fbd29e9fe635c91d6d04eb3f15f0da41ea7890288489cc54c3"
+    },
+    {
+      "unit_id": "MAT-010",
+      "title": "二次函數與參數變換",
+      "category": "MAT",
+      "categoryLabel": "數學",
+      "file": "assets/models/MAT-010.glb",
+      "size_bytes": 2287936,
+      "sha256": "ad21faf9ee50be9461bdbe4fa6cd24e04d4423671b5c18e18943a89298b20376"
+    },
+    {
+      "unit_id": "MAT-011",
+      "title": "幾何基本概念與角度",
+      "category": "MAT",
+      "categoryLabel": "數學",
+      "file": "assets/models/MAT-011.glb",
+      "size_bytes": 2293968,
+      "sha256": "664b4cc26bb7ff449cd0cdbecd39c5f0bb572f35d59cc67ced8d361c37493383"
+    },
+    {
+      "unit_id": "MAT-012",
+      "title": "三角形全等、相似與比例",
+      "category": "MAT",
+      "categoryLabel": "數學",
+      "file": "assets/models/MAT-012.glb",
+      "size_bytes": 2486356,
+      "sha256": "6415800c71703bacf9ac79476005fe91f4a693324ecfd2c64533b89394050dc8"
+    },
+    {
+      "unit_id": "MAT-013",
+      "title": "畢氏定理與距離",
+      "category": "MAT",
+      "categoryLabel": "數學",
+      "file": "assets/models/MAT-013.glb",
+      "size_bytes": 2707124,
+      "sha256": "d40649bdb5a4aef337c97c772785c1f6a0af7f2b5b162352e9ddba2c028e64d4"
+    },
+    {
+      "unit_id": "MAT-014",
+      "title": "多邊形、圓與扇形",
+      "category": "MAT",
+      "categoryLabel": "數學",
+      "file": "assets/models/MAT-014.glb",
+      "size_bytes": 2316196,
+      "sha256": "6a05550b04bf618e000dc913cf3a58fdd2befab7ab22c36f10a1d530998d75c1"
+    },
+    {
+      "unit_id": "MAT-015",
+      "title": "立體圖形、體積與展開圖",
+      "category": "MAT",
+      "categoryLabel": "數學",
+      "file": "assets/models/MAT-015.glb",
+      "size_bytes": 2334912,
+      "sha256": "3e0e5aad1d8d68520dc55afd5085ab27ad78c5a5b320b5f2d71c8479be2bfa19"
+    },
+    {
+      "unit_id": "MAT-016",
+      "title": "幾何變換、對稱與座標",
+      "category": "MAT",
+      "categoryLabel": "數學",
+      "file": "assets/models/MAT-016.glb",
+      "size_bytes": 2484756,
+      "sha256": "72d68c2ae259aeebd735b6f38995092b631190510ab1127b1a0f4266ab3cb4e6"
+    },
+    {
+      "unit_id": "MAT-017",
+      "title": "統計圖表、平均與離散程度",
+      "category": "MAT",
+      "categoryLabel": "數學",
+      "file": "assets/models/MAT-017.glb",
+      "size_bytes": 2654336,
+      "sha256": "a458cbe6ac5b3cde254c6728c25a4a9e73df6fe84340a4f3f8ddd999b1d71a16"
+    },
+    {
+      "unit_id": "MAT-018",
+      "title": "機率、抽樣與隨機實驗",
+      "category": "MAT",
+      "categoryLabel": "數學",
+      "file": "assets/models/MAT-018.glb",
+      "size_bytes": 2675188,
+      "sha256": "a6298bfa00e65f0d39e2831f3e802aab84facac5db811077dff5f33db2910491"
+    },
+    {
+      "unit_id": "NAT-BIO-001",
+      "title": "細胞構造與細胞器",
+      "category": "NAT-BIO",
+      "categoryLabel": "自然・生物",
+      "file": "assets/models/NAT-BIO-001.glb",
+      "size_bytes": 3479704,
+      "sha256": "5828dbdb788a4867b7ff7cfd34dc476fcf24e97f07332f25941855e03bcf8af4"
+    },
+    {
+      "unit_id": "NAT-BIO-002",
+      "title": "細胞膜、擴散與滲透",
+      "category": "NAT-BIO",
+      "categoryLabel": "自然・生物",
+      "file": "assets/models/NAT-BIO-002.glb",
+      "size_bytes": 5179812,
+      "sha256": "297534c661504cbf6d7df8a6a7ca04d4583cb749d25c31f59308e9bcdf78c0be"
+    },
+    {
+      "unit_id": "NAT-BIO-003",
+      "title": "光合作用與呼吸作用",
+      "category": "NAT-BIO",
+      "categoryLabel": "自然・生物",
+      "file": "assets/models/NAT-BIO-003.glb",
+      "size_bytes": 3418636,
+      "sha256": "af7f30086d12afb09a857a5d58023503df25b03d9c2bdfbbbf067c267ed5c5f8"
+    },
+    {
+      "unit_id": "NAT-BIO-004",
+      "title": "植物構造、運輸與蒸散",
+      "category": "NAT-BIO",
+      "categoryLabel": "自然・生物",
+      "file": "assets/models/NAT-BIO-004.glb",
+      "size_bytes": 3228900,
+      "sha256": "3fba5b6936f59c3253e48684c7d3e1b38bcf4084621e55b4a9ed5223a15cf315"
+    },
+    {
+      "unit_id": "NAT-BIO-005",
+      "title": "消化與養分吸收",
+      "category": "NAT-BIO",
+      "categoryLabel": "自然・生物",
+      "file": "assets/models/NAT-BIO-005.glb",
+      "size_bytes": 2273976,
+      "sha256": "56b6a5690e28d2e917b5346ffbdc92476581c9ba4164600964e091bbeda695ba"
+    },
+    {
+      "unit_id": "NAT-BIO-006",
+      "title": "循環系統、心臟與血液",
+      "category": "NAT-BIO",
+      "categoryLabel": "自然・生物",
+      "file": "assets/models/NAT-BIO-006.glb",
+      "size_bytes": 2397872,
+      "sha256": "704d51c0df243fd7116592fac86d7a42124248c00f642490d31de06b1eec99f8"
+    },
+    {
+      "unit_id": "NAT-BIO-007",
+      "title": "呼吸、氣體交換與排泄",
+      "category": "NAT-BIO",
+      "categoryLabel": "自然・生物",
+      "file": "assets/models/NAT-BIO-007.glb",
+      "size_bytes": 2740280,
+      "sha256": "ad20c245e948823b0478d906b46888301267bd4937cbece3f2fca86d1ecb0e19"
+    },
+    {
+      "unit_id": "NAT-BIO-008",
+      "title": "神經、感覺、反射與內分泌",
+      "category": "NAT-BIO",
+      "categoryLabel": "自然・生物",
+      "file": "assets/models/NAT-BIO-008.glb",
+      "size_bytes": 2783204,
+      "sha256": "944e0f7a8277ca9723a0ea216d48b5d1a476926e013dcf707b3782d762d6f01d"
+    },
+    {
+      "unit_id": "NAT-BIO-009",
+      "title": "免疫、病原與健康",
+      "category": "NAT-BIO",
+      "categoryLabel": "自然・生物",
+      "file": "assets/models/NAT-BIO-009.glb",
+      "size_bytes": 2772852,
+      "sha256": "622472bd4c43568d48883d3d8ffabef2f23372aff557629d82a0d755784937ad"
+    },
+    {
+      "unit_id": "NAT-BIO-010",
+      "title": "生殖、細胞分裂與發育",
+      "category": "NAT-BIO",
+      "categoryLabel": "自然・生物",
+      "file": "assets/models/NAT-BIO-010.glb",
+      "size_bytes": 2385052,
+      "sha256": "d8dd117a2b1fc9b883324e97e53e657067eca4b84928620a7f9ba35bfef31e1f"
+    },
+    {
+      "unit_id": "NAT-BIO-011",
+      "title": "遺傳、DNA、基因與性狀",
+      "category": "NAT-BIO",
+      "categoryLabel": "自然・生物",
+      "file": "assets/models/NAT-BIO-011.glb",
+      "size_bytes": 3231564,
+      "sha256": "79cf4079847c88dd3ebffb93522f72544a6ea8ec203b696afa136d68d54133dc"
+    },
+    {
+      "unit_id": "NAT-BIO-012",
+      "title": "演化、分類與生物多樣性",
+      "category": "NAT-BIO",
+      "categoryLabel": "自然・生物",
+      "file": "assets/models/NAT-BIO-012.glb",
+      "size_bytes": 2864380,
+      "sha256": "bf88022e62961893a393cd39a35c2f6f74c47385eb0a40122f67f05fe0c2aaee"
+    },
+    {
+      "unit_id": "NAT-BIO-013",
+      "title": "食物網、能量流與生態平衡",
+      "category": "NAT-BIO",
+      "categoryLabel": "自然・生物",
+      "file": "assets/models/NAT-BIO-013.glb",
+      "size_bytes": 2856988,
+      "sha256": "2158a728c1efee282f5027b72cdbd2a238ba6ad9e3526f009d2bf85b8dcbb329"
+    },
+    {
+      "unit_id": "NAT-BIO-014",
+      "title": "生物與環境、人類活動",
+      "category": "NAT-BIO",
+      "categoryLabel": "自然・生物",
+      "file": "assets/models/NAT-BIO-014.glb",
+      "size_bytes": 4349320,
+      "sha256": "eb06b46b7273258855e498a56bc73c3a0077b9e50c6055258f0a6719d75ff566"
+    },
+    {
+      "unit_id": "NAT-BIO-015",
+      "title": "植物細胞結構與細胞器",
+      "category": "NAT-BIO",
+      "categoryLabel": "自然・生物",
+      "file": "assets/models/NAT-BIO-015.glb",
+      "size_bytes": 3785500,
+      "sha256": "de06dfb638d16fe510907d17d278b395763c9f41979eeadaf8176ff3616216b7"
+    },
+    {
+      "unit_id": "NAT-CHE-001",
+      "title": "熱、溫度、粒子運動及物態",
+      "category": "NAT-CHE",
+      "categoryLabel": "自然・化學",
+      "file": "assets/models/NAT-CHE-001.glb",
+      "size_bytes": 2871700,
+      "sha256": "0283f6e243d5255df70ab1c48e14a122b1c015b0b5949a078f58e0ae24a66614"
+    },
+    {
+      "unit_id": "NAT-CHE-002",
+      "title": "純物質、混合物與分離技術",
+      "category": "NAT-CHE",
+      "categoryLabel": "自然・化學",
+      "file": "assets/models/NAT-CHE-002.glb",
+      "size_bytes": 3569304,
+      "sha256": "b547cc68f9c038f744b8abd78aee44e0652bec0af3e8412e0ff47203009e5ae7"
+    },
+    {
+      "unit_id": "NAT-CHE-003",
+      "title": "密度、溶解度與濃度",
+      "category": "NAT-CHE",
+      "categoryLabel": "自然・化學",
+      "file": "assets/models/NAT-CHE-003.glb",
+      "size_bytes": 3178136,
+      "sha256": "cc53ec70342ef1e30fe16d3c85fd9aea270b6182b10ba9e195ddc56d4af778a7"
+    },
+    {
+      "unit_id": "NAT-CHE-004",
+      "title": "原子構造、元素與週期表",
+      "category": "NAT-CHE",
+      "categoryLabel": "自然・化學",
+      "file": "assets/models/NAT-CHE-004.glb",
+      "size_bytes": 3191340,
+      "sha256": "626e16de0552a025b18c12a70644ce29df046a1d3693770e40c9ca8c8e1dbfb8"
+    },
+    {
+      "unit_id": "NAT-CHE-005",
+      "title": "原子模型的證據與演進",
+      "category": "NAT-CHE",
+      "categoryLabel": "自然・化學",
+      "file": "assets/models/NAT-CHE-005.glb",
+      "size_bytes": 2617248,
+      "sha256": "405cb85b4dc03aeeca3fde3597f7360b6a5e294fd797ccee98cf2bcf911f315f"
+    },
+    {
+      "unit_id": "NAT-CHE-006",
+      "title": "分子、離子、化學式與鍵結",
+      "category": "NAT-CHE",
+      "categoryLabel": "自然・化學",
+      "file": "assets/models/NAT-CHE-006.glb",
+      "size_bytes": 2663512,
+      "sha256": "315ad4f13fe9153982136adf96c1c9553e2a91d1fef8295a924e2000448d93c5"
+    },
+    {
+      "unit_id": "NAT-CHE-007",
+      "title": "物理變化、化學反應與質量守恆",
+      "category": "NAT-CHE",
+      "categoryLabel": "自然・化學",
+      "file": "assets/models/NAT-CHE-007.glb",
+      "size_bytes": 2495236,
+      "sha256": "07632cef60dffe0e70c2b6cc627155f2d869fa675429b4f6c921e4516bb4666c"
+    },
+    {
+      "unit_id": "NAT-CHE-008",
+      "title": "化學反應速率與催化",
+      "category": "NAT-CHE",
+      "categoryLabel": "自然・化學",
+      "file": "assets/models/NAT-CHE-008.glb",
+      "size_bytes": 3428332,
+      "sha256": "a3b49f23cc90339a22bd9277ced115208c499f05d659e100a682560cf64cb894"
+    },
+    {
+      "unit_id": "NAT-CHE-009",
+      "title": "酸鹼、指示劑、pH 與中和",
+      "category": "NAT-CHE",
+      "categoryLabel": "自然・化學",
+      "file": "assets/models/NAT-CHE-009.glb",
+      "size_bytes": 3729420,
+      "sha256": "239d58025c6c5cbd0bcd6240694b0e759f9476b6ec594dbb1f1f23b058ab4d67"
+    },
+    {
+      "unit_id": "NAT-CHE-010",
+      "title": "氧化還原、燃燒及腐蝕",
+      "category": "NAT-CHE",
+      "categoryLabel": "自然・化學",
+      "file": "assets/models/NAT-CHE-010.glb",
+      "size_bytes": 2898388,
+      "sha256": "044bd31edaac47e37b09d69505e55937fb9b60609d70c1e403055cb61410fecd"
+    },
+    {
+      "unit_id": "NAT-CHE-011",
+      "title": "熱傳導、對流與輻射",
+      "category": "NAT-CHE",
+      "categoryLabel": "自然・化學",
+      "file": "assets/models/NAT-CHE-011.glb",
+      "size_bytes": 2788652,
+      "sha256": "3c589def628064260c43131223241340589d97551a3c398e59a6b7615046e7f3"
+    },
+    {
+      "unit_id": "NAT-CHE-012",
+      "title": "氣體性質、壓力與體積",
+      "category": "NAT-CHE",
+      "categoryLabel": "自然・化學",
+      "file": "assets/models/NAT-CHE-012.glb",
+      "size_bytes": 2969684,
+      "sha256": "1b22a184330d79031bbd711e68e424c4caabb75f7bbdc089664ef8f97427c67c"
+    },
+    {
+      "unit_id": "NAT-EAR-001",
+      "title": "地球內部、岩石與礦物",
+      "category": "NAT-EAR",
+      "categoryLabel": "自然・地科",
+      "file": "assets/models/NAT-EAR-001.glb",
+      "size_bytes": 2391416,
+      "sha256": "78a5c4d0fa9ca43dbfb5db6d820db597444e0c93149124e3400b84d5fd28bcdb"
+    },
+    {
+      "unit_id": "NAT-EAR-002",
+      "title": "板塊、地震與火山",
+      "category": "NAT-EAR",
+      "categoryLabel": "自然・地科",
+      "file": "assets/models/NAT-EAR-002.glb",
+      "size_bytes": 2593620,
+      "sha256": "6ccfe95080c8f17fad6c056fc8ac09e99ac9e16a39b58b4e2d681209e5398f9e"
+    },
+    {
+      "unit_id": "NAT-EAR-003",
+      "title": "地質作用與地形演變",
+      "category": "NAT-EAR",
+      "categoryLabel": "自然・地科",
+      "file": "assets/models/NAT-EAR-003.glb",
+      "size_bytes": 3291340,
+      "sha256": "ed914379f0d0aa4792011811eaa4f6eb7c7a85484f4eaa5baf270d0fcc8d97b5"
+    },
+    {
+      "unit_id": "NAT-EAR-004",
+      "title": "大氣、氣壓、風與天氣系統",
+      "category": "NAT-EAR",
+      "categoryLabel": "自然・地科",
+      "file": "assets/models/NAT-EAR-004.glb",
+      "size_bytes": 2487720,
+      "sha256": "99b6b76857413f71c0c1765962235bb4be62153b4db303d3059b7dea86e2de40"
+    },
+    {
+      "unit_id": "NAT-EAR-005",
+      "title": "水循環、海洋與洋流",
+      "category": "NAT-EAR",
+      "categoryLabel": "自然・地科",
+      "file": "assets/models/NAT-EAR-005.glb",
+      "size_bytes": 3705944,
+      "sha256": "7bb9173618a0a6fa908607c17a17151af10a32559a050dc5d42a61b8bc1d48bb"
+    },
+    {
+      "unit_id": "NAT-EAR-006",
+      "title": "氣候、季風與極端天氣",
+      "category": "NAT-EAR",
+      "categoryLabel": "自然・地科",
+      "file": "assets/models/NAT-EAR-006.glb",
+      "size_bytes": 2265948,
+      "sha256": "b470970107cd5ebef8c377e81313fb94b5c5ed77a72042f4c50f8a9ed31d4b51"
+    },
+    {
+      "unit_id": "NAT-EAR-007",
+      "title": "日地月運動、月相、日月食",
+      "category": "NAT-EAR",
+      "categoryLabel": "自然・地科",
+      "file": "assets/models/NAT-EAR-007.glb",
+      "size_bytes": 3010464,
+      "sha256": "ec1158653e704233c0484820e599c6493706882901c3041e3190cd713becf237"
+    },
+    {
+      "unit_id": "NAT-EAR-008",
+      "title": "自轉、公轉、四季與晝夜",
+      "category": "NAT-EAR",
+      "categoryLabel": "自然・地科",
+      "file": "assets/models/NAT-EAR-008.glb",
+      "size_bytes": 2921852,
+      "sha256": "4577c7a8108463e92dce743cb1ad157dae9eaae2c8ad35c88789023e65e85982"
+    },
+    {
+      "unit_id": "NAT-EAR-009",
+      "title": "潮汐、重力與海岸",
+      "category": "NAT-EAR",
+      "categoryLabel": "自然・地科",
+      "file": "assets/models/NAT-EAR-009.glb",
+      "size_bytes": 2827552,
+      "sha256": "ed12512e158cc32ff38c34c712a30922a0d14e4d53a85af31c5b1c8d03b3aa9c"
+    },
+    {
+      "unit_id": "NAT-EAR-010",
+      "title": "太陽系、星座、宇宙尺度",
+      "category": "NAT-EAR",
+      "categoryLabel": "自然・地科",
+      "file": "assets/models/NAT-EAR-010.glb",
+      "size_bytes": 2864116,
+      "sha256": "f0dff4c07a46e99cac41f4362e423e88a347bcfae92e91540900e25dd2d142cb"
+    },
+    {
+      "unit_id": "NAT-PHY-001",
+      "title": "位置、路徑、位移與參考點",
+      "category": "NAT-PHY",
+      "categoryLabel": "自然・物理",
+      "file": "assets/models/NAT-PHY-001.glb",
+      "size_bytes": 2188680,
+      "sha256": "7d453516887c4ac5c4c2a791b37ecfb37fc1e2518a10e6f25184409e73f46a49"
+    },
+    {
+      "unit_id": "NAT-PHY-002",
+      "title": "速率、速度與加速度",
+      "category": "NAT-PHY",
+      "categoryLabel": "自然・物理",
+      "file": "assets/models/NAT-PHY-002.glb",
+      "size_bytes": 2143316,
+      "sha256": "5b89f358e02e2dfe38cf63f43c01a41eeb71a74c982e6bc32c17a6d5a665f230"
+    },
+    {
+      "unit_id": "NAT-PHY-003",
+      "title": "力、合力與牛頓運動定律",
+      "category": "NAT-PHY",
+      "categoryLabel": "自然・物理",
+      "file": "assets/models/NAT-PHY-003.glb",
+      "size_bytes": 2263648,
+      "sha256": "1d2965391da6a4ea30f0fc38ef82e1f3ea86f3a81517ffdc34a8b07f9b26ab52"
+    },
+    {
+      "unit_id": "NAT-PHY-004",
+      "title": "重力、自由落體與拋體運動",
+      "category": "NAT-PHY",
+      "categoryLabel": "自然・物理",
+      "file": "assets/models/NAT-PHY-004.glb",
+      "size_bytes": 2400176,
+      "sha256": "3f75b61dcba4cbb928c303e1406bd4a05b818623d445f9b4bff0ede1eb23377a"
+    },
+    {
+      "unit_id": "NAT-PHY-005",
+      "title": "摩擦力、正向力與斜面",
+      "category": "NAT-PHY",
+      "categoryLabel": "自然・物理",
+      "file": "assets/models/NAT-PHY-005.glb",
+      "size_bytes": 2263944,
+      "sha256": "c260be10ed0a9f50459628f56fb964fe9e885cc6f9cc4d96c0339d8c21b63833"
+    },
+    {
+      "unit_id": "NAT-PHY-006",
+      "title": "壓力、浮力與液體壓力",
+      "category": "NAT-PHY",
+      "categoryLabel": "自然・物理",
+      "file": "assets/models/NAT-PHY-006.glb",
+      "size_bytes": 3173576,
+      "sha256": "c7c6ddca058dad081431ead00c26eb9865d0cf961ad519bee79d8d5ac4a09329"
+    },
+    {
+      "unit_id": "NAT-PHY-007",
+      "title": "功、動能、位能、能量轉換",
+      "category": "NAT-PHY",
+      "categoryLabel": "自然・物理",
+      "file": "assets/models/NAT-PHY-007.glb",
+      "size_bytes": 2394768,
+      "sha256": "d3372e24783fb63a8fedd90f4b65071bda48f6dedf2bdec22f7633a3b2567bdd"
+    },
+    {
+      "unit_id": "NAT-PHY-008",
+      "title": "簡單機械、槓桿與力矩",
+      "category": "NAT-PHY",
+      "categoryLabel": "自然・物理",
+      "file": "assets/models/NAT-PHY-008.glb",
+      "size_bytes": 2349356,
+      "sha256": "4b5dd0751e83ca1d222121c5acf4cdd97e9187386c7135ddbe483efcd411a72c"
+    },
+    {
+      "unit_id": "NAT-PHY-009",
+      "title": "波的振幅、頻率、波長",
+      "category": "NAT-PHY",
+      "categoryLabel": "自然・物理",
+      "file": "assets/models/NAT-PHY-009.glb",
+      "size_bytes": 2670992,
+      "sha256": "298ee05c07a047957a50af2c7c3ce2689afe4728aa2f2f4a1a9187c6fb125090"
+    },
+    {
+      "unit_id": "NAT-PHY-010",
+      "title": "聲音、音高、響度與共振",
+      "category": "NAT-PHY",
+      "categoryLabel": "自然・物理",
+      "file": "assets/models/NAT-PHY-010.glb",
+      "size_bytes": 2415256,
+      "sha256": "25aeb65929d9166827a699cb5a091050f41943579d694f493eddbe1a45c71713"
+    },
+    {
+      "unit_id": "NAT-PHY-011",
+      "title": "光的反射與平面鏡",
+      "category": "NAT-PHY",
+      "categoryLabel": "自然・物理",
+      "file": "assets/models/NAT-PHY-011.glb",
+      "size_bytes": 2400268,
+      "sha256": "36c5ac8bcd18faadf9ad43577803fe84fe39550840a1b2a7a9eae62f911eb08e"
+    },
+    {
+      "unit_id": "NAT-PHY-012",
+      "title": "光的折射、全反射與色散",
+      "category": "NAT-PHY",
+      "categoryLabel": "自然・物理",
+      "file": "assets/models/NAT-PHY-012.glb",
+      "size_bytes": 2301280,
+      "sha256": "618c5e4d12035c414dc942f02145ba66df20280862c149e98e1c303342595768"
+    },
+    {
+      "unit_id": "NAT-PHY-013",
+      "title": "透鏡、成像與視覺",
+      "category": "NAT-PHY",
+      "categoryLabel": "自然・物理",
+      "file": "assets/models/NAT-PHY-013.glb",
+      "size_bytes": 2429140,
+      "sha256": "3cc529643627bd0ef3a5ec74ca7bf216f74ede608c510ab06c2e0280b2a95dd5"
+    },
+    {
+      "unit_id": "NAT-PHY-014",
+      "title": "電荷、靜電與電場",
+      "category": "NAT-PHY",
+      "categoryLabel": "自然・物理",
+      "file": "assets/models/NAT-PHY-014.glb",
+      "size_bytes": 2603196,
+      "sha256": "151f6ba397393540414455dda85467dad18a5b925f2851a7ad091890481abe26"
+    },
+    {
+      "unit_id": "NAT-PHY-015",
+      "title": "電流、電壓、電阻與歐姆定律",
+      "category": "NAT-PHY",
+      "categoryLabel": "自然・物理",
+      "file": "assets/models/NAT-PHY-015.glb",
+      "size_bytes": 2820116,
+      "sha256": "34b2534ae048e80603b380571b60cdf485f8635b11372b55904b04bdba97a388"
+    },
+    {
+      "unit_id": "NAT-PHY-016",
+      "title": "串聯、並聯及電路故障",
+      "category": "NAT-PHY",
+      "categoryLabel": "自然・物理",
+      "file": "assets/models/NAT-PHY-016.glb",
+      "size_bytes": 2744212,
+      "sha256": "3dc6be1c913cd59a84db29a27c86b70f54658872c58551511527f3e3c0ed424c"
+    },
+    {
+      "unit_id": "NAT-PHY-017",
+      "title": "電功率、電能與用電安全",
+      "category": "NAT-PHY",
+      "categoryLabel": "自然・物理",
+      "file": "assets/models/NAT-PHY-017.glb",
+      "size_bytes": 2726932,
+      "sha256": "15bf3188a05b5a804fb3210880180374af61409f815c93c94da8acb33cfb377f"
+    },
+    {
+      "unit_id": "NAT-PHY-018",
+      "title": "磁場、電磁鐵、感應與馬達",
+      "category": "NAT-PHY",
+      "categoryLabel": "自然・物理",
+      "file": "assets/models/NAT-PHY-018.glb",
+      "size_bytes": 3024540,
+      "sha256": "a223afe4129dd5636a28e43847abb100923bbc00cefc78084db9d5a5d43dffa1"
+    },
+    {
+      "unit_id": "TEC-001",
+      "title": "資訊科技與演算法",
+      "category": "TEC",
+      "categoryLabel": "科技",
+      "file": "assets/models/TEC-001.glb",
+      "size_bytes": 3039536,
+      "sha256": "d7947a73c6daded3e3a3de14f298370f6bf43d6796541d1dc33a5a71b492b103"
+    },
+    {
+      "unit_id": "TEC-002",
+      "title": "程式設計與資料結構",
+      "category": "TEC",
+      "categoryLabel": "科技",
+      "file": "assets/models/TEC-002.glb",
+      "size_bytes": 2995212,
+      "sha256": "bc6decfae89357363d1a90f7b23a4c5521aec93486f304d16392482643cc1625"
+    },
+    {
+      "unit_id": "TEC-003",
+      "title": "網路安全與數位公民",
+      "category": "TEC",
+      "categoryLabel": "科技",
+      "file": "assets/models/TEC-003.glb",
+      "size_bytes": 2498364,
+      "sha256": "920edcbe72d22fe4d7605792d4575d40006b7a67f54cdd93d4f42709dd0e9ec4"
+    },
+    {
+      "unit_id": "TEC-004",
+      "title": "生活科技與設計製作",
+      "category": "TEC",
+      "categoryLabel": "科技",
+      "file": "assets/models/TEC-004.glb",
+      "size_bytes": 2848940,
+      "sha256": "2430f464bf9e0a2000969ca3ca6f07cc0e2d31edf0d1ee1ef198b5d020b66809"
+    },
+    {
+      "unit_id": "TEC-005",
+      "title": "能源、機構與工程設計",
+      "category": "TEC",
+      "categoryLabel": "科技",
+      "file": "assets/models/TEC-005.glb",
+      "size_bytes": 3114404,
+      "sha256": "bd1a16bce2a1c9cfa8c2e4e80a5960b5114b60f279090ca3a195d311bcd4fd46"
+    }
+  ]
+}
