@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import JuniorGLBViewer, { createProjectedCalloutLayer, MODEL_ANNOTATIONS } from './glb-viewer-3d.js?v=20261130b';
+import JuniorGLBViewer, { createProjectedCalloutLayer, MODEL_ANNOTATIONS } from './glb-viewer-3d.js?v=20261130c';
 
 /**
  * 國中知識群島 — 7 大互動參數 3D GLB 實驗台 + 全科 82 單元 GLB 檢視器
@@ -375,6 +375,7 @@ function createInteractiveGLBStage(containerEl, meta, opts = {}) {
   scene.add(overlayGroup);
 
   const callouts = createProjectedCalloutLayer(canvasBox, camera, modelAnchor, { darkBg: isDark, visible: true });
+  controls.addEventListener('change', () => callouts.update());
 
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
@@ -431,6 +432,7 @@ function createInteractiveGLBStage(containerEl, meta, opts = {}) {
       currentGlbObj = mountNormalizedGLB(glbCache.get(url), targetHeight);
       modelAnchor.add(currentGlbObj);
       setLoading(false);
+      callouts.snapToMesh(currentGlbObj);
       if (onLoaded) onLoaded(currentGlbObj);
       return;
     }
@@ -451,6 +453,7 @@ function createInteractiveGLBStage(containerEl, meta, opts = {}) {
         currentGlbObj = mountNormalizedGLB(gltf.scene, targetHeight);
         modelAnchor.add(currentGlbObj);
         setLoading(false);
+        callouts.snapToMesh(currentGlbObj);
         if (onLoaded) onLoaded(currentGlbObj);
       },
       (xhr) => {
@@ -565,13 +568,13 @@ function mountCellModel(containerEl, meta) {
 
   function syncCell() {
     const isPlant = state.cellType === 'plant';
+    stage.callouts.setAnnotations(isPlant ? MODEL_ANNOTATIONS['NAT-BIO-015'] : MODEL_ANNOTATIONS['NAT-BIO-001']);
+    stage.callouts.setVisible(state.showLabels);
     stage.loadGLB(
       isPlant ? 'assets/models/NAT-BIO-015.glb' : 'assets/models/NAT-BIO-001.glb',
       isPlant ? 'NAT-BIO-015 植物細胞 GLB' : 'NAT-BIO-001 動物細胞 GLB',
       1.68
     );
-    stage.callouts.setAnnotations(isPlant ? MODEL_ANNOTATIONS['NAT-BIO-015'] : MODEL_ANNOTATIONS['NAT-BIO-001']);
-    stage.callouts.setVisible(state.showLabels);
 
     const solText = {
       hypo: isPlant

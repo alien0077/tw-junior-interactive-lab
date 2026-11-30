@@ -78,61 +78,63 @@ const BG_THEMES = {
  */
 export const MODEL_ANNOTATIONS = {
   'NAT-BIO-015': [
-    { label: '細胞核', target: [-0.25, 0.36, 0.22], color: '#F472B6', side: 'left', ySlot: 0.16 },
-    { label: '大型中央液胞', target: [0.22, 0.36, 0.14], color: '#38BDF8', side: 'right', ySlot: 0.16 },
-    { label: '粒線體', target: [0.04, 0.42, -0.14], color: '#FB923C', side: 'left', ySlot: 0.34 },
-    { label: '葉綠體', target: [0.34, 0.32, 0.38], color: '#4ADE80', side: 'right', ySlot: 0.36 },
-    { label: '細胞膜', target: [-0.56, 0.28, 0.36], color: '#FACC15', side: 'left', ySlot: 0.56 },
-    { label: '纖維素細胞壁', target: [0.64, 0.22, 0.38], color: '#22C55E', side: 'right', ySlot: 0.58 }
+    { label: '細胞核', target: [0.05, 0.55, 0.15], color: '#F472B6' },
+    { label: '大型中央液胞', target: [-0.05, 0.55, -0.18], color: '#38BDF8' },
+    { label: '粒線體', target: [-0.30, 0.55, -0.16], color: '#FB923C' },
+    { label: '葉綠體', target: [0.42, 0.55, 0.15], color: '#4ADE80' },
+    { label: '細胞膜', target: [-0.54, 0.55, 0.22], color: '#FACC15' },
+    { label: '纖維素細胞壁', target: [0.60, 0.55, 0.36], color: '#22C55E' }
   ],
   'NAT-BIO-001': [
-    { label: '細胞核（遺傳中樞）', target: [0.06, 0.46, -0.10], color: '#F472B6', side: 'right', ySlot: 0.16 },
-    { label: '內質網', target: [-0.16, 0.32, 0.14], color: '#38BDF8', side: 'left', ySlot: 0.22 },
-    { label: '粒線體（能量工廠）', target: [-0.42, 0.28, 0.38], color: '#FB923C', side: 'left', ySlot: 0.48 },
-    { label: '高基氏體', target: [0.30, 0.26, 0.36], color: '#E879F9', side: 'right', ySlot: 0.44 },
-    { label: '細胞膜（無細胞壁）', target: [0.68, 0.22, 0.16], color: '#FACC15', side: 'right', ySlot: 0.66 }
+    { label: '細胞核（遺傳中樞）', target: [-0.12, 0.90, -0.16], color: '#F472B6' },
+    { label: '內質網', target: [-0.26, 0.90, 0.12], color: '#38BDF8' },
+    { label: '粒線體（能量工廠）', target: [-0.46, 0.90, 0.34], color: '#FB923C' },
+    { label: '高基氏體', target: [0.36, 0.90, 0.22], color: '#E879F9' },
+    { label: '細胞膜（無細胞壁）', target: [0.64, 0.90, 0.28], color: '#FACC15' }
   ],
   'NAT-BIO-002': [
-    { label: '磷脂質雙層細胞膜', target: [0.0, 0.55, 0.12], color: '#FACC15', side: 'left', ySlot: 0.20 },
-    { label: '運輸蛋白通道', target: [0.32, 0.52, 0.18], color: '#38BDF8', side: 'right', ySlot: 0.22 },
-    { label: '擴散／滲透分子', target: [-0.35, 0.85, 0.10], color: '#4ADE80', side: 'left', ySlot: 0.52 }
+    { label: '磷脂質雙層細胞膜', target: [0.0, 0.85, 0.10], color: '#FACC15' },
+    { label: '運輸蛋白通道', target: [0.32, 0.85, 0.16], color: '#38BDF8' },
+    { label: '擴散／滲透分子', target: [-0.32, 0.85, 0.10], color: '#4ADE80' }
   ],
   'NAT-BIO-006': [
-    { label: '主動脈（充氧血）', target: [0.16, 1.28, 0.12], color: '#FB7185', side: 'right', ySlot: 0.16 },
-    { label: '肺動脈（缺氧血）', target: [-0.18, 1.18, 0.14], color: '#60A5FA', side: 'left', ySlot: 0.18 },
-    { label: '左心室（壁最厚）', target: [0.24, 0.52, 0.22], color: '#F43F5E', side: 'right', ySlot: 0.56 },
-    { label: '右心室', target: [-0.24, 0.54, 0.22], color: '#38BDF8', side: 'left', ySlot: 0.56 }
+    { label: '主動脈（充氧血）', target: [0.16, 1.35, 0.14], color: '#FB7185' },
+    { label: '肺動脈（缺氧血）', target: [-0.18, 1.20, 0.14], color: '#60A5FA' },
+    { label: '左心室（壁最厚）', target: [0.24, 0.58, 0.24], color: '#F43F5E' },
+    { label: '右心室', target: [-0.24, 0.58, 0.24], color: '#38BDF8' }
   ],
   'NAT-PHY-013': [
-    { label: '凸透鏡（會聚光線）', target: [0.0, 0.72, 0.08], color: '#38BDF8', side: 'left', ySlot: 0.20 },
-    { label: '折射光軸與焦點', target: [0.42, 0.65, 0.12], color: '#FACC15', side: 'right', ySlot: 0.24 }
+    { label: '凸透鏡（會聚光線）', target: [0.0, 0.78, 0.08], color: '#38BDF8' },
+    { label: '折射光軸與焦點', target: [0.38, 0.70, 0.12], color: '#FACC15' }
   ],
   'NAT-PHY-016': [
-    { label: '電源供應端', target: [-0.45, 0.35, 0.25], color: '#FACC15', side: 'left', ySlot: 0.22 },
-    { label: '串／並聯負載元件', target: [0.38, 0.42, 0.20], color: '#38BDF8', side: 'right', ySlot: 0.24 }
+    { label: '電源供應端', target: [-0.42, 0.42, 0.22], color: '#FACC15' },
+    { label: '串／並聯負載元件', target: [0.36, 0.42, 0.20], color: '#38BDF8' }
   ],
   'GEO-006': [
-    { label: '中央山脈主脊', target: [0.0, 0.85, 0.0], color: '#FACC15', side: 'right', ySlot: 0.16 },
-    { label: '東側迎風坡（多雨）', target: [0.48, 0.42, 0.15], color: '#38BDF8', side: 'right', ySlot: 0.48 },
-    { label: '西側背風坡（焚風區）', target: [-0.48, 0.42, 0.15], color: '#FB923C', side: 'left', ySlot: 0.48 }
+    { label: '中央山脈主脊', target: [0.0, 0.35, 0.0], color: '#FACC15' },
+    { label: '東側迎風坡（多雨）', target: [0.45, 0.35, 0.12], color: '#38BDF8' },
+    { label: '西側背風坡（焚風區）', target: [-0.45, 0.35, 0.12], color: '#FB923C' }
   ],
   'NAT-EAR-002': [
-    { label: '板塊聚合擠壓帶', target: [-0.28, 0.55, 0.20], color: '#FACC15', side: 'left', ySlot: 0.22 },
-    { label: '岩漿侵入／火山活動', target: [0.28, 0.72, 0.15], color: '#FB7185', side: 'right', ySlot: 0.24 }
+    { label: '板塊聚合擠壓帶', target: [-0.28, 0.95, 0.18], color: '#FACC15' },
+    { label: '岩漿侵入／火山活動', target: [0.28, 0.95, 0.15], color: '#FB7185' }
   ],
   'NAT-EAR-007': [
-    { label: '日地月軌道平面', target: [0.0, 0.68, 0.0], color: '#FACC15', side: 'left', ySlot: 0.20 },
-    { label: '月球公轉與盈虧', target: [0.48, 0.62, 0.18], color: '#38BDF8', side: 'right', ySlot: 0.24 }
+    { label: '日地月軌道平面', target: [0.0, 0.85, 0.0], color: '#FACC15' },
+    { label: '月球公轉與盈虧', target: [0.45, 0.85, 0.16], color: '#38BDF8' }
   ]
 };
 
 /**
  * 在 canvasBox 上建立「高對比雙層描邊 SVG 指示線 + 防裁切 HTML 標牌」投影圖層
- * 自動隨 3D 模型旋轉縮放即時投影，確保手機與桌機皆清晰指出對應元件。
+ * - 透過 snapToMesh(meshRoot) 將每個錨點以 Raycaster 精準貼合到真實 3D 模型表面，旋轉 360° 絕不偏移。
+ * - 動態依旋轉後的 2D 畫面座標分左右兩側並上下自動排開，線條不打結、手機不裁切。
  */
 export function createProjectedCalloutLayer(canvasBox, camera, anchorGroup, opts = {}) {
   let darkBg = !!opts.darkBg;
   let visible = opts.visible !== false;
+  let activeAnchor = anchorGroup || null;
   let items = [];
 
   const layer = document.createElement('div');
@@ -144,11 +146,17 @@ export function createProjectedCalloutLayer(canvasBox, camera, anchorGroup, opts
   canvasBox.appendChild(layer);
 
   const tmpVec = new THREE.Vector3();
+  const raycaster = new THREE.Raycaster();
+  const downDir = new THREE.Vector3(0, -1, 0);
 
   function clearDom() {
     svg.innerHTML = '';
     layer.querySelectorAll('.glb-callout-badge').forEach((el) => el.remove());
     items = [];
+  }
+
+  function setAnchor(group) {
+    activeAnchor = group || null;
   }
 
   function setAnnotations(list) {
@@ -190,6 +198,7 @@ export function createProjectedCalloutLayer(canvasBox, camera, anchorGroup, opts
 
       return {
         cfg,
+        rawPos: new THREE.Vector3(cfg.target[0], cfg.target[1], cfg.target[2]),
         localPos: new THREE.Vector3(cfg.target[0], cfg.target[1], cfg.target[2]),
         haloLine,
         mainLine,
@@ -199,6 +208,49 @@ export function createProjectedCalloutLayer(canvasBox, camera, anchorGroup, opts
       };
     });
     updateTheme(darkBg);
+  }
+
+  /**
+   * 將所有標註點以向下 Raycast 貼合至已載入之 GLB 網格實際表面（徹底消除旋轉視差）
+   */
+  function snapToMesh(meshRoot) {
+    if (!meshRoot || items.length === 0) return;
+    meshRoot.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(meshRoot);
+    const topY = box.max.y + 1.5;
+    const center = new THREE.Vector3();
+    box.getCenter(center);
+
+    for (const it of items) {
+      // 從正上方往下射線偵測真實模型頂面
+      const originWorld = new THREE.Vector3(it.rawPos.x, topY, it.rawPos.z);
+      if (activeAnchor) {
+        activeAnchor.updateMatrixWorld(true);
+        originWorld.copy(it.rawPos).setY(topY);
+        activeAnchor.localToWorld(originWorld);
+      }
+      raycaster.set(originWorld, downDir);
+      let hits = raycaster.intersectObject(meshRoot, true);
+
+      // 若該 (x,z) 略超出外緣，改從該點朝模型中心方向射線貼合外殼表面
+      if (!hits.length) {
+        const start = it.rawPos.clone();
+        if (activeAnchor) activeAnchor.localToWorld(start);
+        const dirToCenter = center.clone().sub(start).normalize();
+        raycaster.set(start.clone().sub(dirToCenter.clone().multiplyScalar(1.2)), dirToCenter);
+        hits = raycaster.intersectObject(meshRoot, true);
+      }
+
+      if (hits.length > 0) {
+        const pt = hits[0].point.clone();
+        pt.y += 0.012;
+        if (activeAnchor) activeAnchor.worldToLocal(pt);
+        it.localPos.copy(pt);
+      } else {
+        it.localPos.copy(it.rawPos);
+      }
+    }
+    update();
   }
 
   function updateTheme(isDark) {
@@ -215,6 +267,7 @@ export function createProjectedCalloutLayer(canvasBox, camera, anchorGroup, opts
   function setVisible(v) {
     visible = !!v;
     layer.style.display = visible ? 'block' : 'none';
+    if (visible) update();
   }
 
   function update() {
@@ -223,20 +276,27 @@ export function createProjectedCalloutLayer(canvasBox, camera, anchorGroup, opts
     const h = canvasBox.clientHeight || 420;
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
 
+    camera.updateMatrixWorld();
+    if (activeAnchor) activeAnchor.updateMatrixWorld(true);
+
     const padX = 8;
-    const topSafe = 46; // 避開頂部提示條與重置視角按鈕
-    const usableH = Math.max(120, h - topSafe - 16);
+    const topSafe = 46;
+    const bottomSafe = h - 10;
+    const minGap = 28;
+
+    const leftSide = [];
+    const rightSide = [];
 
     for (const it of items) {
       tmpVec.copy(it.localPos);
-      if (anchorGroup) anchorGroup.localToWorld(tmpVec);
+      if (activeAnchor) activeAnchor.localToWorld(tmpVec);
       tmpVec.project(camera);
 
       const behind = tmpVec.z > 1 || tmpVec.z < -1;
       const tx = (tmpVec.x * 0.5 + 0.5) * w;
       const ty = (-tmpVec.y * 0.5 + 0.5) * h;
 
-      const showItem = !behind && tx >= -20 && tx <= w + 20 && ty >= 0 && ty <= h + 20;
+      const showItem = !behind && tx >= -20 && tx <= w + 20 && ty >= -10 && ty <= h + 20;
       const disp = showItem ? '' : 'none';
       it.haloLine.style.display = disp;
       it.mainLine.style.display = disp;
@@ -245,27 +305,51 @@ export function createProjectedCalloutLayer(canvasBox, camera, anchorGroup, opts
       it.badge.style.display = disp;
       if (!showItem) continue;
 
-      const bw = it.badge.offsetWidth || 96;
-      const bh = it.badge.offsetHeight || 24;
-      const isRight = it.cfg.side === 'right' || (it.cfg.side !== 'left' && tx >= w * 0.5);
-      const bx = isRight ? Math.max(padX, w - bw - padX) : padX;
-      const by = Math.max(topSafe, Math.min(h - bh - 8, topSafe + (it.cfg.ySlot ?? 0.3) * usableH));
-
-      it.badge.style.left = `${bx}px`;
-      it.badge.style.top = `${by}px`;
-
-      const anchorX = isRight ? bx : bx + bw;
-      const anchorY = by + bh / 2;
-      const elbowX = isRight ? Math.max(tx + 10, bx - 14) : Math.min(tx - 10, bx + bw + 14);
-      const pts = `${tx.toFixed(1)},${ty.toFixed(1)} ${elbowX.toFixed(1)},${anchorY.toFixed(1)} ${anchorX.toFixed(1)},${anchorY.toFixed(1)}`;
-
-      it.haloLine.setAttribute('points', pts);
-      it.mainLine.setAttribute('points', pts);
-      it.pinOuter.setAttribute('cx', tx.toFixed(1));
-      it.pinOuter.setAttribute('cy', ty.toFixed(1));
-      it.pinInner.setAttribute('cx', tx.toFixed(1));
-      it.pinInner.setAttribute('cy', ty.toFixed(1));
+      const entry = { it, tx, ty, bw: it.badge.offsetWidth || 96, bh: it.badge.offsetHeight || 24 };
+      if (tx >= w * 0.5) rightSide.push(entry);
+      else leftSide.push(entry);
     }
+
+    function layoutSide(entries, isRight) {
+      entries.sort((a, b) => a.ty - b.ty);
+      let prevBottom = topSafe - 4;
+      for (const e of entries) {
+        // 優先靠近錨點高度，但自動避免重疊
+        let by = Math.max(topSafe, Math.min(bottomSafe - e.bh, e.ty - e.bh / 2 - 22));
+        if (by < prevBottom + 6) by = prevBottom + 6;
+        e.by = by;
+        prevBottom = by + Math.max(e.bh, minGap - 4);
+      }
+      // 若底部超出畫布，整體往上回推
+      if (entries.length > 0) {
+        const last = entries[entries.length - 1];
+        const overflow = (last.by + last.bh) - bottomSafe;
+        if (overflow > 0) {
+          for (const e of entries) e.by = Math.max(topSafe, e.by - overflow);
+        }
+      }
+
+      for (const e of entries) {
+        const bx = isRight ? Math.max(padX, w - e.bw - padX) : padX;
+        e.it.badge.style.left = `${bx}px`;
+        e.it.badge.style.top = `${e.by}px`;
+
+        const anchorX = isRight ? bx : bx + e.bw;
+        const anchorY = e.by + e.bh / 2;
+        const elbowX = isRight ? Math.max(e.tx + 8, bx - 12) : Math.min(e.tx - 8, bx + e.bw + 12);
+        const pts = `${e.tx.toFixed(1)},${e.ty.toFixed(1)} ${elbowX.toFixed(1)},${anchorY.toFixed(1)} ${anchorX.toFixed(1)},${anchorY.toFixed(1)}`;
+
+        e.it.haloLine.setAttribute('points', pts);
+        e.it.mainLine.setAttribute('points', pts);
+        e.it.pinOuter.setAttribute('cx', e.tx.toFixed(1));
+        e.it.pinOuter.setAttribute('cy', e.ty.toFixed(1));
+        e.it.pinInner.setAttribute('cx', e.tx.toFixed(1));
+        e.it.pinInner.setAttribute('cy', e.ty.toFixed(1));
+      }
+    }
+
+    layoutSide(leftSide, false);
+    layoutSide(rightSide, true);
   }
 
   function dispose() {
@@ -273,7 +357,7 @@ export function createProjectedCalloutLayer(canvasBox, camera, anchorGroup, opts
     if (layer.parentNode) layer.parentNode.removeChild(layer);
   }
 
-  return { setAnnotations, updateTheme, setVisible, update, dispose };
+  return { setAnchor, setAnnotations, snapToMesh, updateTheme, setVisible, update, dispose };
 }
 
 let manifestCache = null;
@@ -481,6 +565,7 @@ export function createGLBStage(containerEl, options = {}) {
   let disposed = false;
   let rafId = 0;
   const calloutLayer = createProjectedCalloutLayer(canvasBox, camera, null, { darkBg: false, visible: true });
+  controls.addEventListener('change', () => calloutLayer.update());
 
   function applyTheme(themeKey) {
     const t = BG_THEMES[themeKey] || BG_THEMES.paper;
@@ -649,6 +734,7 @@ export function createGLBStage(containerEl, options = {}) {
 
         const stats = countGeometryStats(model);
         setLoading(false);
+        calloutLayer.setAnchor(pivot);
         const specificAnn = MODEL_ANNOTATIONS[meta.unit_id];
         if (specificAnn && specificAnn.length > 0) {
           calloutLayer.setAnnotations(specificAnn);
@@ -657,12 +743,11 @@ export function createGLBStage(containerEl, options = {}) {
             {
               label: `${meta.unit_id}｜${meta.title}`,
               target: [scaledCenter.x, scaledCenter.y, scaledCenter.z],
-              color: '#F59E0B',
-              side: 'right',
-              ySlot: 0.14
+              color: '#F59E0B'
             }
           ]);
         }
+        calloutLayer.snapToMesh(model);
         calloutLayer.setVisible(calloutsOn);
         readout.innerHTML =
           `<strong>🧊 ${meta.unit_id}｜${meta.title}</strong>` +
