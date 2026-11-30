@@ -1097,129 +1097,35 @@
   };
 
   /* ========================================================================
-     8. SCI_8_2_2 — 聲波與光學（凸透鏡六區成像作圖器）
+     8. SCI_8_2_2 — 聲波與光學（凸透鏡・凹透鏡・凹面鏡・凸面鏡＋平躺物體3D方向 動畫作圖器）
      ======================================================================== */
   global.JuniorHandbookVisuals['SCI_8_2_2'] = {
-    title: '🔍 凸透鏡成像兩條特殊光線作圖器',
-    subtitle: '切換 5 大物距位置，即時繪製「平行主軸→過焦點」與「過鏡心不偏折」兩條特殊光線與成像！',
+    title: '🔍 凸／凹透鏡、凸／凹面鏡成像與平躺物體 3D 方向動態作圖器',
+    subtitle: '完整收錄四大光學鏡面全區間（含無窮遠）與 108 考古題「平躺物體前後方向不變」逐步光線動畫！',
     mount: function (el) {
-      var zone = 'gt2f';
-      var CX = 320, CY = 148, F = 66, OBJ_H = 52;
-
-      var ZONES = {
-        gt2f: { label: 'u > 2F', u: 175, vText: 'F < v < 2F', nature: '倒立、縮小、實像', app: '照相機、眼睛視網膜' },
-        eq2f: { label: 'u = 2F', u: 132, vText: 'v = 2F', nature: '倒立、等大、實像', app: '1:1 複印機（物像距 4F）' },
-        between: { label: 'F < u < 2F', u: 96, vText: 'v > 2F', nature: '倒立、放大、實像', app: '投影機、顯微鏡物鏡' },
-        eqf: { label: 'u = F', u: 66, vText: '無窮遠（平行光）', nature: '不成像（無法相交）', app: '探照燈、手電筒平行光' },
-        ltf: { label: 'u < F', u: 40, vText: '物同側虛像', nature: '正立、放大、虛像', app: '放大鏡、遠視眼校正輔助' }
-      };
-
-      function render() {
-        var z = ZONES[zone];
-        var ox = CX - z.u;
-        var oy = CY - OBJ_H;
-        var raysSvg = '';
-        var imgSvg = '';
-
-        if (zone === 'eqf') {
-          // Parallel rays emerging to the right
-          var slope = OBJ_H / F;
-          var rxEnd = 615;
-          var r1y = CY - OBJ_H + (rxEnd - CX) * slope;
-          var r2y = CY + (rxEnd - CX) * slope;
-          raysSvg =
-            '<line x1="' + ox + '" y1="' + oy + '" x2="' + CX + '" y2="' + oy + '" stroke="#dc2626" stroke-width="2.2"/>' +
-            '<line x1="' + CX + '" y1="' + oy + '" x2="' + rxEnd + '" y2="' + Math.min(258, r1y) + '" stroke="#dc2626" stroke-width="2.2"/>' +
-            '<line x1="' + ox + '" y1="' + oy + '" x2="' + rxEnd + '" y2="' + Math.min(264, r2y) + '" stroke="#2563eb" stroke-width="2.2"/>' +
-            '<rect x="440" y="34" width="174" height="38" rx="8" fill="#fef3c7" stroke="#f59e0b"/>' +
-            '<text x="527" y="57" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e" font-family="' + FONT + '">折射後互相平行 → 不成像！</text>';
-        } else {
-          // Thin lens equation: 1/v = 1/F - 1/u
-          var v = (F * z.u) / (z.u - F);
-          var ix = CX + v;
-          var imgH = -OBJ_H * (v / z.u); // positive means below axis if inverted? Wait: y increases downward!
-          // Object tip is at CY - OBJ_H (above axis). Magnification m = -v/u.
-          // If real (v > 0), image is inverted -> tip is BELOW axis at CY + OBJ_H*(v/u).
-          // If virtual (v < 0), image is upright -> tip is ABOVE axis at CY - OBJ_H*(-v/u) = CY + OBJ_H*(v/u)!
-          // Both formulas unify to iy = CY + OBJ_H * (v / z.u)!
-          var iy = CY + OBJ_H * (v / z.u);
-
-          if (v > 0) {
-            raysSvg =
-              '<line x1="' + ox + '" y1="' + oy + '" x2="' + CX + '" y2="' + oy + '" stroke="#dc2626" stroke-width="2.2"/>' +
-              '<line x1="' + CX + '" y1="' + oy + '" x2="' + ix.toFixed(1) + '" y2="' + iy.toFixed(1) + '" stroke="#dc2626" stroke-width="2.2"/>' +
-              '<line x1="' + ox + '" y1="' + oy + '" x2="' + ix.toFixed(1) + '" y2="' + iy.toFixed(1) + '" stroke="#2563eb" stroke-width="2.2"/>';
-            imgSvg =
-              '<line x1="' + ix.toFixed(1) + '" y1="' + CY + '" x2="' + ix.toFixed(1) + '" y2="' + iy.toFixed(1) + '" stroke="#7c3aed" stroke-width="4" marker-end="url(#s822-img)"/>' +
-              '<text x="' + ix.toFixed(1) + '" y="' + (iy + 16).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="800" fill="#6b21a8" font-family="' + FONT + '">實像</text>';
-          } else {
-            // Virtual image on left side (ix < CX, iy < CY)
-            // Extend real rays to the right
-            var r1EndX = 560;
-            var r1EndY = oy + ((CY - oy) / F) * (r1EndX - CX);
-            var r2EndX = 560;
-            var r2EndY = CY + ((CY - oy) / z.u) * (r2EndX - CX);
-            raysSvg =
-              '<line x1="' + ox + '" y1="' + oy + '" x2="' + CX + '" y2="' + oy + '" stroke="#dc2626" stroke-width="2.2"/>' +
-              '<line x1="' + CX + '" y1="' + oy + '" x2="' + r1EndX + '" y2="' + Math.min(262, r1EndY).toFixed(1) + '" stroke="#dc2626" stroke-width="2.2"/>' +
-              '<line x1="' + ox + '" y1="' + oy + '" x2="' + r2EndX + '" y2="' + Math.min(262, r2EndY).toFixed(1) + '" stroke="#2563eb" stroke-width="2.2"/>' +
-              // Dashed backward extensions to virtual tip (ix, iy)
-              '<line x1="' + CX + '" y1="' + oy + '" x2="' + ix.toFixed(1) + '" y2="' + iy.toFixed(1) + '" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5 3"/>' +
-              '<line x1="' + ox + '" y1="' + oy + '" x2="' + ix.toFixed(1) + '" y2="' + iy.toFixed(1) + '" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5 3"/>';
-            imgSvg =
-              '<line x1="' + ix.toFixed(1) + '" y1="' + CY + '" x2="' + ix.toFixed(1) + '" y2="' + iy.toFixed(1) + '" stroke="#7c3aed" stroke-width="4" stroke-dasharray="5 3" marker-end="url(#s822-img)"/>' +
-              '<text x="' + ix.toFixed(1) + '" y="' + (iy - 8).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="800" fill="#6b21a8" font-family="' + FONT + '">正立放大虛像</text>';
-          }
-        }
-
-        el.innerHTML =
-          '<div class="hb-vis-controls">' +
-            Object.keys(ZONES).map(function (k) {
-              return '<button type="button" class="hb-vis-btn ' + (zone === k ? 'active' : '') + '" data-zone="' + k + '">' + ZONES[k].label + '</button>';
-            }).join('') +
-          '</div>' +
-          '<svg viewBox="0 0 640 270" class="hb-vis-svg" role="img" aria-label="凸透鏡成像光線作圖器">' +
-            '<defs>' +
-              '<marker id="s822-obj" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 Z" fill="#059669"/></marker>' +
-              '<marker id="s822-img" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 Z" fill="#7c3aed"/></marker>' +
-            '</defs>' +
-            // Legend strip
-            '<text x="16" y="22" font-size="11" font-weight="700" fill="#dc2626" font-family="' + FONT + '">━ 光線1：平行主軸→過焦點 F\'</text>' +
-            '<text x="218" y="22" font-size="11" font-weight="700" fill="#2563eb" font-family="' + FONT + '">━ 光線2：過鏡心 O 不偏折</text>' +
-            '<text x="404" y="22" font-size="11" font-weight="800" fill="#059669" font-family="' + FONT + '">⬆ 綠＝物體</text>' +
-            '<text x="488" y="22" font-size="11" font-weight="800" fill="#7c3aed" font-family="' + FONT + '">⬆ 紫＝成像</text>' +
-            // Optical axis
-            '<line x1="20" y1="' + CY + '" x2="620" y2="' + CY + '" stroke="#64748b" stroke-width="1.8" stroke-dasharray="6 4"/>' +
-            // Convex lens
-            '<path d="M320,38 Q336,148 320,258 Q304,148 320,38 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>' +
-            '<text x="320" y="266" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0369a1" font-family="' + FONT + '">凸透鏡 O</text>' +
-            // F and 2F marks
-            [
-              { x: CX - 2 * F, t: '2F' },
-              { x: CX - F, t: 'F' },
-              { x: CX + F, t: 'F\'' },
-              { x: CX + 2 * F, t: '2F\'' }
-            ].map(function (pt) {
-              return '<circle cx="' + pt.x + '" cy="' + CY + '" r="3.5" fill="#0f172a"/>' +
-                '<text x="' + pt.x + '" y="' + (CY + 18) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#334155" font-family="' + FONT + '">' + pt.t + '</text>';
-            }).join('') +
-            raysSvg +
-            // Object arrow
-            '<line x1="' + ox + '" y1="' + CY + '" x2="' + ox + '" y2="' + oy + '" stroke="#059669" stroke-width="4" marker-end="url(#s822-obj)"/>' +
-            '<text x="' + ox + '" y="' + (oy - 8) + '" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065f46" font-family="' + FONT + '">物體</text>' +
-            imgSvg +
-          '</svg>' +
-          '<div class="hb-vis-readout">' +
-            '<strong>📌 目前區間：' + z.label + '</strong>｜像距位置：<strong>' + z.vText + '</strong>｜成像性質：<strong>' + z.nature + '</strong><br>' +
-            '<strong>🔧 常見應用：</strong>' + z.app + '（口訣：<strong>一焦分虛實、二焦分大小；物近像遠像變大</strong>！）' +
-          '</div>';
-
-        el.querySelectorAll('[data-zone]').forEach(function (b) {
-          b.addEventListener('click', function () { zone = b.getAttribute('data-zone'); render(); });
+      el.innerHTML =
+        '<div style="display:flex;flex-direction:column;gap:10px;">' +
+          '<canvas id="hb-opt-canvas" class="sim-canvas" style="max-width:660px;margin:0 auto;"></canvas>' +
+          '<div id="hb-opt-controls" class="hb-vis-controls"></div>' +
+          '<div id="hb-opt-readout" class="hb-vis-readout"></div>' +
+        '</div>';
+      var canvas = el.querySelector('#hb-opt-canvas');
+      var setup = global.JuniorSolverUI.setupCanvas(canvas, 560, 310);
+      var controlsEl = el.querySelector('#hb-opt-controls');
+      var readoutEl = el.querySelector('#hb-opt-readout');
+      var renderer = global.JuniorSimEngines && global.JuniorSimEngines.RENDERERS && global.JuniorSimEngines.RENDERERS.s_optics_lens;
+      if (typeof renderer === 'function') {
+        return renderer({
+          ctx: setup.ctx,
+          width: setup.width,
+          height: setup.height,
+          controlsEl: controlsEl,
+          readoutEl: readoutEl,
+          config: {},
+          onInteract: function () {}
         });
       }
-
-      render();
+      return null;
     }
   };
 

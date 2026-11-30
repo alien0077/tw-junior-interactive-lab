@@ -345,68 +345,483 @@
   };
 
   // 22. 凸透鏡兩條光線成像
+  // 22. 光學五大成像動態作圖實驗室（凸透鏡、凹透鏡、凹面鏡、凸面鏡、平躺物體3D方向）
   R.s_optics_lens = function (p) {
-    var objDist = 140; // 焦距 F = 70 -> 2F = 140
-    var F = 70;
+    var mode = 'convex_lens'; // convex_lens | concave_lens | concave_mirror | convex_mirror | horizontal_obj
+    var preset = 'gt2f';      // inf | gt2f | eq2f | between | eqf | ltf
+    var objDist = 145;        // F = 62 -> 2F = 124
+    var F = 62;
+    var animProg = 1;         // 0..1 progressive ray-draw animation
+    var photonPhase = 0;
+    var rafId = null;
+
+    var MODE_LIST = [
+      { id: 'convex_lens', label: '凸透鏡(聚光)' },
+      { id: 'concave_lens', label: '凹透鏡(散光)' },
+      { id: 'concave_mirror', label: '凹面鏡(聚光)' },
+      { id: 'convex_mirror', label: '凸面鏡(散光)' },
+      { id: 'horizontal_obj', label: '進階:平躺與3D方向' }
+    ];
+
+    var PRESETS_6 = [
+      { id: 'inf', label: '1.無窮遠', u: 999 },
+      { id: 'gt2f', label: '2. 2F外', u: 162 },
+      { id: 'eq2f', label: '3. 2F上', u: 124 },
+      { id: 'between', label: '4. F~2F', u: 90 },
+      { id: 'eqf', label: '5. F上', u: 62 },
+      { id: 'ltf', label: '6. F內', u: 38 }
+    ];
+
+    var PRESETS_2 = [
+      { id: 'inf', label: '1.無窮遠(點虛像)', u: 999 },
+      { id: 'any', label: '2.透鏡一側', u: 135 }
+    ];
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width, dashed) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width || 2;
+      if (dashed) ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.setLineDash([]);
+      var ang = Math.atan2(y2 - y1, x2 - x1);
+      var sz = Math.max(6, (width || 2) * 2.4);
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - sz * Math.cos(ang - 0.42), y2 - sz * Math.sin(ang - 0.42));
+      ctx.lineTo(x2 - sz * Math.cos(ang + 0.42), y2 - sz * Math.sin(ang + 0.42));
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawRayPath(ctx, pts, color, prog, dashed, withPhoton) {
+      if (pts.length < 2) return;
+      var segs = [], total = 0;
+      for (var i = 0; i < pts.length - 1; i++) {
+        var dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1];
+        var len = Math.hypot(dx, dy);
+        segs.push({ x1: pts[i][0], y1: pts[i][1], x2: pts[i + 1][0], y2: pts[i + 1][1], len: len });
+        total += len;
+      }
+      var targetLen = total * Math.max(0, Math.min(1, prog));
+      var acc = 0;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = dashed ? 1.6 : 2.1;
+      if (dashed) ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      for (var j = 0; j < segs.length; j++) {
+        var s = segs[j];
+        if (acc >= targetLen) break;
+        var remain = targetLen - acc;
+        var t = remain >= s.len ? 1 : (remain / (s.len || 1));
+        if (j === 0) ctx.moveTo(s.x1, s.y1);
+        ctx.lineTo(s.x1 + (s.x2 - s.x1) * t, s.y1 + (s.y2 - s.y1) * t);
+        acc += s.len;
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Animated light photon moving along real rays
+      if (withPhoton && !dashed && prog >= 0.99 && total > 5) {
+        var d = ((photonPhase * 115) % total);
+        var a2 = 0;
+        for (var k = 0; k < segs.length; k++) {
+          var sg = segs[k];
+          if (d <= a2 + sg.len) {
+            var r = (d - a2) / (sg.len || 1);
+            var px = sg.x1 + (sg.x2 - sg.x1) * r;
+            var py = sg.y1 + (sg.y2 - sg.y1) * r;
+            ctx.fillStyle = '#fff';
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(px, py, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            break;
+          }
+          a2 += sg.len;
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawOpticElement(ctx, cx, cy) {
+      ctx.save();
+      if (mode === 'convex_lens' || mode === 'horizontal_obj') {
+        ctx.fillStyle = 'rgba(120, 178, 184, 0.25)';
+        ctx.strokeStyle = '#2B4C7E'; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 102);
+        ctx.quadraticCurveTo(cx + 18, cy, cx, cy + 102);
+        ctx.quadraticCurveTo(cx - 18, cy, cx, cy - 102);
+        ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(cx, cy - 106); ctx.lineTo(cx, cy + 106); ctx.stroke();
+      } else if (mode === 'concave_lens') {
+        ctx.fillStyle = 'rgba(120, 178, 184, 0.25)';
+        ctx.strokeStyle = '#2B4C7E'; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 15, cy - 100);
+        ctx.lineTo(cx + 15, cy - 100);
+        ctx.quadraticCurveTo(cx + 3, cy, cx + 15, cy + 100);
+        ctx.lineTo(cx - 15, cy + 100);
+        ctx.quadraticCurveTo(cx - 3, cy, cx - 15, cy - 100);
+        ctx.fill(); ctx.stroke();
+      } else if (mode === 'concave_mirror') {
+        // Concave mirror facing LEFT (silvered hatched back on RIGHT)
+        ctx.strokeStyle = '#4A5568'; ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cx - 14, cy - 100);
+        ctx.quadraticCurveTo(cx + 12, cy, cx - 14, cy + 100);
+        ctx.stroke();
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.4;
+        for (var y = -90; y <= 90; y += 14) {
+          var mx = cx + (1 - (y * y) / (100 * 100)) * 12 - 14 * ((y * y) / (100 * 100));
+          ctx.beginPath(); ctx.moveTo(mx + 1, cy + y); ctx.lineTo(mx + 10, cy + y + 7); ctx.stroke();
+        }
+      } else if (mode === 'convex_mirror') {
+        // Convex mirror facing LEFT (bulging left, hatched back on RIGHT)
+        ctx.strokeStyle = '#4A5568'; ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cx + 14, cy - 100);
+        ctx.quadraticCurveTo(cx - 12, cy, cx + 14, cy + 100);
+        ctx.stroke();
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.4;
+        for (var y2 = -90; y2 <= 90; y2 += 14) {
+          var mx2 = cx - (1 - (y2 * y2) / (100 * 100)) * 12 + 14 * ((y2 * y2) / (100 * 100));
+          ctx.beginPath(); ctx.moveTo(mx2 + 2, cy + y2); ctx.lineTo(mx2 + 11, cy + y2 + 7); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
     function draw() {
       var ctx = p.ctx;
-      ctx.clearRect(0, 0, p.width, p.height);
-      var cx = 270, cy = 165;
-      // 主軸與透鏡
-      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(20, cy); ctx.lineTo(520, cy); ctx.stroke();
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.3)'; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(cx, cy, 12, 110, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      var W = p.width, H = p.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#FCFBF7';
+      ctx.fillRect(0, 0, W, H);
 
-      // 標記 F 與 2F
-      [-2, -1, 1, 2].forEach(function (k) {
-        var fx = cx + k * F;
-        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(fx, cy, 4, 0, Math.PI * 2); ctx.fill();
-        ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText((Math.abs(k) === 2 ? '2F' : 'F'), fx, cy + 16);
+      var cx = (mode === 'concave_mirror') ? 348 : (mode === 'convex_mirror' ? 285 : 270);
+      var cy = 165;
+      var oh = 48;
+
+      // Principal axis
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(16, cy); ctx.lineTo(W - 16, cy); ctx.stroke();
+
+      // Draw optic element
+      drawOpticElement(ctx, cx, cy);
+
+      // Draw F, 2F ticks
+      var marks = (mode === 'concave_mirror')
+        ? [{ x: cx - F, t: 'F' }, { x: cx - 2 * F, t: '2F' }]
+        : (mode === 'convex_mirror'
+          ? [{ x: cx - F, t: 'F' }, { x: cx + F, t: "F'" }]
+          : [{ x: cx - 2 * F, t: '2F' }, { x: cx - F, t: 'F' }, { x: cx + F, t: "F'" }, { x: cx + 2 * F, t: "2F'" }]);
+      ctx.fillStyle = '#1E242B'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+      marks.forEach(function (m) {
+        ctx.beginPath(); ctx.arc(m.x, cy, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillText(m.t, m.x, cy + 16);
       });
+      ctx.fillStyle = '#555E67'; ctx.fillText('O', cx + 10, cy + 16);
 
-      // 物體蠟燭
-      var ox = cx - objDist, oh = 45;
-      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(ox, cy); ctx.lineTo(ox, cy - oh); ctx.stroke();
+      var ray1Prog = Math.min(1, animProg * 1.5);
+      var ray2Prog = Math.max(0, Math.min(1, (animProg - 0.25) * 1.5));
+      var extProg = Math.max(0, Math.min(1, (animProg - 0.55) * 2.2));
 
-      // 成像公式 1/q = 1/F - 1/p
-      if (Math.abs(objDist - F) < 3) {
-        ctx.fillStyle = '#d97706'; ctx.font = 'bold 13px sans-serif';
-        ctx.fillText('在焦點 F 上：光線平行射出，不成像！', cx + 110, 50);
-      } else {
-        var q = (objDist * F) / (objDist - F);
-        var ih = -oh * (q / objDist); // 負數代表倒立實像
-        var ix = cx + q;
-        // 兩條特殊光線
-        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(ox, cy - oh); ctx.lineTo(cx, cy - oh); ctx.lineTo(ix, cy - ih); ctx.stroke();
-        ctx.strokeStyle = '#10b981';
-        ctx.beginPath(); ctx.moveTo(ox, cy - oh); ctx.lineTo(ix, cy - ih); ctx.stroke();
-
-        // 畫像
-        ctx.strokeStyle = q > 0 ? '#2563eb' : '#7c3aed';
-        if (q < 0) ctx.setLineDash([4, 4]);
-        ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(ix, cy); ctx.lineTo(ix, cy - ih); ctx.stroke();
+      if (mode === 'convex_lens') {
+        if (preset === 'inf') {
+          [-56, -28, 0, 28, 56].forEach(function (dy) {
+            var y0 = cy + dy;
+            var slope = (cy - y0) / F;
+            var endX = W - 26;
+            drawRayPath(ctx, [[24, y0], [cx, y0], [endX, y0 + slope * (endX - cx)]], '#2c6e49', ray1Prog, false, true);
+          });
+          if (animProg > 0.7) {
+            ctx.fillStyle = '#B24C3E'; ctx.beginPath(); ctx.arc(cx + F, cy, 5.5, 0, Math.PI * 2); ctx.fill();
+            ctx.font = 'bold 12px sans-serif'; ctx.fillText('聚焦點實像 (F\')', cx + F, cy - 12);
+          }
+        } else {
+          var ox = cx - objDist, oy = cy - oh;
+          drawArrow(ctx, ox, cy, ox, oy, '#2B4C7E', 3.5, false);
+          if (Math.abs(objDist - F) < 2) {
+            var sl = oh / F;
+            drawRayPath(ctx, [[ox, oy], [cx, oy], [W - 22, oy + sl * (W - 22 - cx)]], '#2c6e49', ray1Prog, false, true);
+            drawRayPath(ctx, [[ox, oy], [W - 22, cy + sl * (W - 22 - cx)]], '#B24C3E', ray2Prog, false, true);
+            ctx.fillStyle = '#B24C3E'; ctx.font = 'bold 12px sans-serif';
+            ctx.fillText('平行光 → 無法成像', cx + 125, 44);
+          } else {
+            var v = (objDist * F) / (objDist - F);
+            var ix = cx + v, iy = cy + oh * (v / objDist);
+            if (v > 0) {
+              var endX1 = Math.min(W - 18, Math.max(ix + 24, cx + 190));
+              var sl1 = (iy - oy) / (ix - cx);
+              var sl2 = (iy - cy) / (ix - cx);
+              drawRayPath(ctx, [[ox, oy], [cx, oy], [endX1, oy + sl1 * (endX1 - cx)]], '#2c6e49', ray1Prog, false, true);
+              drawRayPath(ctx, [[ox, oy], [endX1, cy + sl2 * (endX1 - cx)]], '#B24C3E', ray2Prog, false, true);
+              if (animProg > 0.75) drawArrow(ctx, ix, cy, ix, iy, '#B24C3E', 3.5, false);
+            } else {
+              var ex = W - 24;
+              var sl1v = (cy - oy) / F;
+              var sl2v = (cy - oy) / objDist;
+              drawRayPath(ctx, [[ox, oy], [cx, oy], [ex, oy + sl1v * (ex - cx)]], '#2c6e49', ray1Prog, false, true);
+              drawRayPath(ctx, [[ox, oy], [ex, cy + sl2v * (ex - cx)]], '#B24C3E', ray2Prog, false, true);
+              drawRayPath(ctx, [[cx, oy], [ix, iy]], '#2c6e49', extProg, true, false);
+              drawRayPath(ctx, [[cx, cy], [ix, iy]], '#B24C3E', extProg, true, false);
+              if (animProg > 0.8) {
+                drawArrow(ctx, ix, cy, ix, iy, '#B24C3E', 3.2, true);
+                ctx.fillStyle = '#B24C3E'; ctx.font = 'bold 11px sans-serif';
+                ctx.fillText('放大正立虛像', ix, Math.max(24, iy - 10));
+              }
+            }
+          }
+        }
+      } else if (mode === 'concave_lens') {
+        if (preset === 'inf') {
+          [-52, 52].forEach(function (dy) {
+            var y0 = cy + dy;
+            var sl = (y0 - cy) / F;
+            var ex = W - 36;
+            drawRayPath(ctx, [[24, y0], [cx, y0], [ex, y0 + sl * (ex - cx)]], '#2c6e49', ray1Prog, false, true);
+            drawRayPath(ctx, [[cx, y0], [cx - F, cy]], '#2c6e49', extProg, true, false);
+          });
+          if (animProg > 0.75) {
+            ctx.fillStyle = '#B24C3E'; ctx.beginPath(); ctx.arc(cx - F, cy, 5.5, 0, Math.PI * 2); ctx.fill();
+            ctx.font = 'bold 12px sans-serif'; ctx.fillText('點虛像 (同側 F)', cx - F, cy - 14);
+          }
+        } else {
+          var ox2 = cx - objDist, oy2 = cy - oh;
+          drawArrow(ctx, ox2, cy, ox2, oy2, '#2B4C7E', 3.5, false);
+          var v2 = -(objDist * F) / (objDist + F); // negative (same side)
+          var ix2 = cx + v2, iy2 = cy - oh * (-v2 / objDist);
+          var slDiv = (oy2 - cy) / F;
+          drawRayPath(ctx, [[ox2, oy2], [cx, oy2], [W - 40, oy2 + slDiv * (W - 40 - cx)]], '#2c6e49', ray1Prog, false, true);
+          drawRayPath(ctx, [[cx, oy2], [cx - F, cy]], '#2c6e49', extProg, true, false);
+          drawRayPath(ctx, [[ox2, oy2], [W - 40, cy + ((cy - oy2) / objDist) * (W - 40 - cx)]], '#B24C3E', ray2Prog, false, true);
+          if (animProg > 0.8) {
+            drawArrow(ctx, ix2, cy, ix2, iy2, '#B24C3E', 3.2, true);
+            ctx.fillStyle = '#B24C3E'; ctx.font = 'bold 11px sans-serif';
+            ctx.fillText('正立縮小虛像', ix2, iy2 - 10);
+          }
+        }
+      } else if (mode === 'concave_mirror') {
+        if (preset === 'inf') {
+          [-54, -24, 54].forEach(function (dy) {
+            var y0 = cy + dy;
+            var sl = (cy - y0) / (-F);
+            var endX = 48;
+            drawRayPath(ctx, [[34, y0], [cx, y0], [endX, y0 + sl * (endX - cx)]], '#2c6e49', ray1Prog, false, true);
+          });
+          if (animProg > 0.75) {
+            ctx.fillStyle = '#B24C3E'; ctx.beginPath(); ctx.arc(cx - F, cy, 5.5, 0, Math.PI * 2); ctx.fill();
+            ctx.font = 'bold 12px sans-serif'; ctx.fillText('點實像 (同側 F)', cx - F, cy - 14);
+          }
+        } else {
+          var ox3 = cx - objDist, oy3 = cy - oh;
+          drawArrow(ctx, ox3, cy, ox3, oy3, '#2B4C7E', 3.5, false);
+          if (Math.abs(objDist - F) < 2) {
+            var sl3 = -oh / F;
+            drawRayPath(ctx, [[ox3, oy3], [cx, oy3], [36, oy3 + sl3 * (36 - cx)]], '#2c6e49', ray1Prog, false, true);
+            drawRayPath(ctx, [[ox3, oy3], [cx, cy], [36, cy + sl3 * (36 - cx)]], '#B24C3E', ray2Prog, false, true);
+            ctx.fillStyle = '#B24C3E'; ctx.font = 'bold 12px sans-serif';
+            ctx.fillText('平行光 → 無法成像', 110, 42);
+          } else {
+            var v3 = (objDist * F) / (objDist - F); // >0 same side (left), <0 behind mirror (right)
+            var ix3 = cx - v3;
+            var iy3 = cy + oh * (v3 / objDist);
+            if (v3 > 0) {
+              var ex3 = Math.max(24, Math.min(ix3 - 26, cx - 195));
+              var s1 = (iy3 - oy3) / (ix3 - cx);
+              var s2 = (iy3 - cy) / (ix3 - cx);
+              drawRayPath(ctx, [[ox3, oy3], [cx, oy3], [ex3, oy3 + s1 * (ex3 - cx)]], '#2c6e49', ray1Prog, false, true);
+              drawRayPath(ctx, [[ox3, oy3], [cx, cy], [ex3, cy + s2 * (ex3 - cx)]], '#B24C3E', ray2Prog, false, true);
+              if (animProg > 0.78) drawArrow(ctx, ix3, cy, ix3, iy3, '#B24C3E', 3.5, false);
+            } else {
+              var s1v = (cy - oy3) / (-F);
+              var s2v = -(cy - oy3) / objDist;
+              drawRayPath(ctx, [[ox3, oy3], [cx, oy3], [40, oy3 + s1v * (40 - cx)]], '#2c6e49', ray1Prog, false, true);
+              drawRayPath(ctx, [[ox3, oy3], [cx, cy], [40, cy + s2v * (40 - cx)]], '#B24C3E', ray2Prog, false, true);
+              drawRayPath(ctx, [[cx, oy3], [ix3, iy3]], '#2c6e49', extProg, true, false);
+              drawRayPath(ctx, [[cx, cy], [ix3, iy3]], '#B24C3E', extProg, true, false);
+              if (animProg > 0.82) {
+                drawArrow(ctx, ix3, cy, ix3, iy3, '#B24C3E', 3.2, true);
+                ctx.fillStyle = '#B24C3E'; ctx.font = 'bold 11px sans-serif';
+                ctx.fillText('鏡後正立放大虛像', Math.min(W - 60, ix3), Math.max(24, iy3 - 10));
+              }
+            }
+          }
+        }
+      } else if (mode === 'convex_mirror') {
+        var ox4 = cx - objDist, oy4 = cy - oh;
+        drawArrow(ctx, ox4, cy, ox4, oy4, '#2B4C7E', 3.5, false);
+        var v4 = (objDist * F) / (objDist + F); // behind mirror (to the right of cx)
+        var ix4 = cx + v4, iy4 = cy - oh * (v4 / objDist);
+        var sl4 = (oy4 - cy) / (-F); // rising to the left
+        drawRayPath(ctx, [[ox4, oy4], [cx, oy4], [115, oy4 + sl4 * (115 - cx)]], '#2c6e49', ray1Prog, false, true);
+        drawRayPath(ctx, [[cx, oy4], [cx + F, cy]], '#2c6e49', extProg, true, false);
+        var slRef = -(cy - oy4) / objDist; // going down-left symmetrically
+        drawRayPath(ctx, [[ox4, oy4], [cx, cy], [45, cy + slRef * (45 - cx)]], '#B24C3E', ray2Prog, false, true);
+        drawRayPath(ctx, [[cx, cy], [ix4, iy4]], '#B24C3E', extProg, true, false);
+        if (animProg > 0.8) {
+          drawArrow(ctx, ix4, cy, ix4, iy4, '#B24C3E', 3.2, true);
+          ctx.fillStyle = '#B24C3E'; ctx.font = 'bold 11px sans-serif';
+          ctx.fillText('另一側 F\' 內正立縮小虛像', ix4 + 26, iy4 - 10);
+        }
+      } else if (mode === 'horizontal_obj') {
+        // User Image 5: 平躺物體凸透鏡成像作圖（頭 1 在遠處、尾 2 在近處，皆在 2F 外/近，立輔助線求 1'、2'）
+        var u1 = 195, u2 = 135; // 1 is farther (head pointing LEFT), 2 is closer (tail)
+        var auxH = 44;
+        var x1 = cx - u1, x2 = cx - u2;
+        // Draw horizontal object arrow on axis pointing LEFT (2 -> 1)
+        drawArrow(ctx, x2, cy, x1, cy, '#2B4C7E', 5, false);
+        ctx.fillStyle = '#2B4C7E'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('平躺物體 (尾2→頭1)', (x1 + x2) / 2, cy + 28);
+        // Auxiliary vertical posts 1 and 2
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(x1, cy); ctx.lineTo(x1, cy - auxH); ctx.moveTo(x2, cy); ctx.lineTo(x2, cy - auxH); ctx.stroke();
         ctx.setLineDash([]);
+        ctx.fillStyle = '#1E242B'; ctx.fillText('輔助線1', x1, cy - auxH - 6); ctx.fillText('輔助線2', x2, cy - auxH - 6);
+
+        var v1 = (u1 * F) / (u1 - F), v2 = (u2 * F) / (u2 - F);
+        var ix1 = cx + v1, iy1 = cy + auxH * (v1 / u1);
+        var ix2 = cx + v2, iy2 = cy + auxH * (v2 / u2);
+        // Shared parallel ray from top of aux 1 -> aux 2 -> lens -> through F'
+        var exH = Math.min(W - 18, ix2 + 28);
+        var slPar = auxH / F;
+        drawRayPath(ctx, [[x1, cy - auxH], [cx, cy - auxH], [exH, (cy - auxH) + slPar * (exH - cx)]], '#2c6e49', ray1Prog, false, true);
+        // Center rays from 1 and 2
+        drawRayPath(ctx, [[x1, cy - auxH], [ix1 + 18, cy + (auxH / u1) * (ix1 + 18 - cx)]], '#2B4C7E', ray2Prog, false, true);
+        drawRayPath(ctx, [[x2, cy - auxH], [ix2 + 18, cy + (auxH / u2) * (ix2 + 18 - cx)]], '#B24C3E', ray2Prog, false, true);
+
+        if (animProg > 0.78) {
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(ix1, cy); ctx.lineTo(ix1, iy1); ctx.moveTo(ix2, cy); ctx.lineTo(ix2, iy2); ctx.stroke();
+          ctx.setLineDash([]);
+          drawArrow(ctx, ix2, cy, ix1, cy, '#B24C3E', 5, false);
+          ctx.fillStyle = '#B24C3E'; ctx.font = 'bold 11px sans-serif';
+          ctx.fillText("1'", ix1, iy1 + 14); ctx.fillText("2'", ix2, iy2 + 14);
+          ctx.fillText('像仍向左指！', (ix1 + ix2) / 2, cy - 12);
+        }
+        // 3D rule callout box
+        ctx.fillStyle = '#FDF3DC'; ctx.strokeStyle = '#C48F36'; ctx.lineWidth = 1.5;
+        ctx.fillRect(14, 10, 255, 48); ctx.strokeRect(14, 10, 255, 48);
+        ctx.fillStyle = '#6B3A08'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('🔥 3D 倒立實像三軸結論（108考古題）：', 22, 28);
+        ctx.fillText('上→下 ｜ 右→左 ｜ 前→還是前！(不顛倒)', 22, 48);
       }
     }
-    p.controlsEl.innerHTML =
-      '<div class="slider-group"><label>拖動物體距離 p：<strong id="sol-p">140 (=2F)</strong></label><input id="sol-s" type="range" min="35" max="210" step="5" value="140"></div>';
-    function update() {
-      var lbl = objDist > 140 ? objDist + ' (>2F 縮小倒立實像)' : (objDist === 140 ? '140 (=2F 等大倒立實像)' : (objDist > 70 ? objDist + ' (F~2F 放大倒立實像)' : (objDist === 70 ? '70 (=F 不成像)' : objDist + ' (<F 正立放大虛像＝放大鏡!)')));
-      p.controlsEl.querySelector('#sol-p').textContent = lbl;
-      p.readoutEl.innerHTML =
-        '✨ <strong>不用死背 6 格口訣表！</strong>只要看兩條光線：<br>' +
-        '1. 黃線：平行主軸 → 過對面焦點 F<br>' +
-        '2. 綠線：穿過鏡心 O → 直線不彎<br>' +
-        '兩線真正交會就是倒立實像；發散虛線交會就是正立放大虛像！';
-      draw();
+
+    function updateReadout() {
+      var html = '';
+      if (mode === 'convex_lens') {
+        var desc = preset === 'inf' ? '物體在無窮遠 → 平行光聚焦於異側 <strong>F\' 成一點（點實像）</strong>'
+          : (objDist > 2 * F ? '物距 > 2F → 異側 F\'~2F\' <strong>倒立縮小實像</strong>（相機）'
+          : (Math.abs(objDist - 2 * F) < 2 ? '物距 = 2F → 異側 2F\' <strong>倒立相等實像</strong>'
+          : (objDist > F ? '物距在 F~2F → 異側 2F\' 外 <strong>倒立放大實像</strong>（投影機）'
+          : (Math.abs(objDist - F) < 2 ? '物距 = F → 折射光互相平行，<strong>無法成像</strong>'
+          : '物距 < F → 折射光往後延伸交點，同側 <strong>放大正立虛像</strong>（放大鏡，大腦誤以為光直線前進！）'))));
+        html = '<strong>🔍 凸透鏡（聚光）</strong>：' + desc + '<br>兩條黃金線：① 平行光→過異側 F\'；② 過鏡心 O 不折射。';
+      } else if (mode === 'concave_lens') {
+        html = '<strong>👓 凹透鏡（散光・近視眼鏡）</strong>：' +
+          (preset === 'inf' ? '平行光折射發散，反向延長過同側 F 成 <strong>點虛像</strong>。' : '不論物體放哪裡，永遠在同側 F 內形成 <strong>正立縮小虛像</strong>（物距 > 像距）。');
+      } else if (mode === 'concave_mirror') {
+        var descM = preset === 'inf' ? '平行光反射聚焦於同側 <strong>F 成點實像</strong>（太陽爐）'
+          : (objDist > 2 * F ? '物距 > 2F → 同側 F~2F <strong>倒立縮小實像</strong>'
+          : (Math.abs(objDist - 2 * F) < 2 ? '物距 = 2F → 同側 2F <strong>倒立相等實像</strong>'
+          : (objDist > F ? '物距在 F~2F → 同側 2F 外 <strong>倒立放大實像</strong>'
+          : (Math.abs(objDist - F) < 2 ? '物距 = F → 反射光平行，<strong>無法成像</strong>（手電筒燈罩）'
+          : '物距 < F → 反射光向鏡後延伸交點，面鏡另一側 <strong>正立放大虛像</strong>（化妝鏡）'))));
+        html = '<strong>🪞 凹面鏡（聚光，與凸透鏡是雙胞胎！）</strong>：' + descM + '<br>兩條線：① 平行光反射過同側 F；② 射向鏡心 O 遵守反射定律。';
+      } else if (mode === 'convex_mirror') {
+        html = '<strong>🚗 凸面鏡（散光・轉角廣角鏡／後照鏡）</strong>：不論物體在何處，平行光反射發散（延長線過另一側 F\'）＋鏡心反射，永遠在面鏡另一側 F\' 內形成 <strong>正立縮小虛像</strong>（視野更廣！）。';
+      } else {
+        html = '<strong>🎯 進階考古題：平躺物體為何「前後不顛倒」？</strong><br>' +
+          '在物體頭(1)尾(2)立輔助線作圖：較遠的箭頭 1 成像 1\' 較靠近透鏡，較近的箭尾 2 成像 2\' 較遠離透鏡 → 連線 2\'→1\' <strong>箭頭依然指向原本的「前」方向</strong>！故凸透鏡實像：<strong>上→下、右→左、前→還是前</strong>！';
+      }
+      p.readoutEl.innerHTML = html;
     }
-    p.controlsEl.querySelector('#sol-s').addEventListener('input', function (e) { objDist = parseInt(e.target.value, 10); p.onInteract(); update(); });
-    update();
+
+    function renderControls() {
+      var mBtns = MODE_LIST.map(function (m) {
+        return '<button type="button" class="btn-light sol-mode' + (mode === m.id ? ' active' : '') + '" data-m="' + m.id + '">' + m.label + '</button>';
+      }).join('');
+
+      var subHtml = '';
+      if (mode === 'convex_lens' || mode === 'concave_mirror') {
+        subHtml = '<div style="display:flex;gap:5px;flex-wrap:wrap;width:100%;margin-top:4px;">' +
+          PRESETS_6.map(function (pr) {
+            return '<button type="button" class="btn-light sol-pre' + (preset === pr.id ? ' active' : '') + '" data-pre="' + pr.id + '" data-u="' + pr.u + '">' + pr.label + '</button>';
+          }).join('') + '</div>' +
+          (preset !== 'inf' ? '<div class="slider-group" style="margin-top:4px;"><label>微調物距 u：<strong id="sol-u">' + objDist + '</strong>（F=' + F + ', 2F=' + (2 * F) + '）</label><input id="sol-s" type="range" min="34" max="190" step="2" value="' + objDist + '"></div>' : '');
+      } else if (mode === 'concave_lens') {
+        subHtml = '<div style="display:flex;gap:5px;flex-wrap:wrap;width:100%;margin-top:4px;">' +
+          PRESETS_2.map(function (pr) {
+            return '<button type="button" class="btn-light sol-pre' + (preset === pr.id ? ' active' : '') + '" data-pre="' + pr.id + '" data-u="' + pr.u + '">' + pr.label + '</button>';
+          }).join('') + '</div>' +
+          (preset !== 'inf' ? '<div class="slider-group" style="margin-top:4px;"><label>微調物距 u：<strong id="sol-u">' + objDist + '</strong></label><input id="sol-s" type="range" min="40" max="195" step="5" value="' + objDist + '"></div>' : '');
+      } else if (mode === 'convex_mirror') {
+        subHtml = '<div class="slider-group" style="margin-top:4px;"><label>移動物體位置 u：<strong id="sol-u">' + objDist + '</strong>（不論遠近皆在另一側 F\' 內成正立縮小虛像）</label><input id="sol-s" type="range" min="40" max="200" step="5" value="' + objDist + '"></div>';
+      }
+
+      p.controlsEl.innerHTML =
+        '<div style="display:flex;gap:5px;flex-wrap:wrap;width:100%;align-items:center;">' + mBtns +
+          '<button type="button" id="sol-replay" class="btn-primary" style="padding:5px 10px;font-size:0.8rem;">▶ 重播光線動畫</button>' +
+        '</div>' + subHtml;
+
+      p.controlsEl.querySelectorAll('.sol-mode').forEach(function (b) {
+        b.addEventListener('click', function () {
+          mode = b.getAttribute('data-m');
+          preset = (mode === 'concave_lens') ? 'any' : 'gt2f';
+          objDist = (mode === 'convex_mirror') ? 135 : 155;
+          animProg = 0;
+          p.onInteract();
+          renderControls();
+          updateReadout();
+        });
+      });
+      p.controlsEl.querySelectorAll('.sol-pre').forEach(function (b) {
+        b.addEventListener('click', function () {
+          preset = b.getAttribute('data-pre');
+          var uVal = parseInt(b.getAttribute('data-u'), 10);
+          if (uVal < 500) objDist = uVal;
+          animProg = 0;
+          p.onInteract();
+          renderControls();
+          updateReadout();
+        });
+      });
+      var slider = p.controlsEl.querySelector('#sol-s');
+      if (slider) {
+        slider.addEventListener('input', function (e) {
+          objDist = parseInt(e.target.value, 10);
+          var lbl = p.controlsEl.querySelector('#sol-u');
+          if (lbl) lbl.textContent = objDist;
+          p.onInteract();
+          updateReadout();
+        });
+      }
+      var rep = p.controlsEl.querySelector('#sol-replay');
+      if (rep) {
+        rep.addEventListener('click', function () { animProg = 0; p.onInteract(); });
+      }
+    }
+
+    function loop() {
+      photonPhase += 0.014;
+      if (animProg < 1) animProg = Math.min(1, animProg + 0.028);
+      draw();
+      rafId = global.requestAnimationFrame(loop);
+    }
+
+    renderControls();
+    updateReadout();
+    animProg = 0;
+    loop();
+
+    return function cleanup() {
+      if (rafId) global.cancelAnimationFrame(rafId);
+    };
   };
 
   // 23. 熱學比熱與 0°C/100°C 狀態平台期
