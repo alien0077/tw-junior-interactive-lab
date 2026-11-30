@@ -668,6 +668,15 @@
           { p: 1, q: 1, r: 1, s: 6, gcdTrap: '' },
           { p: 1, q: 1, r: 2, s: 3, gcdTrap: '' }
         ]
+      },
+      {
+        label: '3x² + 8x + 4 (紙板拼圖)',
+        a: 3, b: 8, c: 4,
+        combos: [
+          { p: 3, q: 1, r: 1, s: 4, gcdTrap: '' },
+          { p: 3, q: 1, r: 4, s: 1, gcdTrap: '' },
+          { p: 3, q: 1, r: 2, s: 2, gcdTrap: '' }
+        ]
       }
     ];
     var probIdx = 0;
