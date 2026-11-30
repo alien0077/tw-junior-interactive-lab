@@ -54,7 +54,17 @@ export const UNIT_MODEL_MAP = {
   SOC_9_H3: ['HIS-009', 'HIS-010', 'HIS-011', 'HIS-012'],
   SOC_7_C1: ['CIV-004', 'CIV-001', 'CIV-002', 'CIV-003'],
   SOC_8_C2: ['CIV-005', 'CIV-006', 'CIV-007'],
-  SOC_9_REVIEW: ['CIV-009', 'CIV-010', 'CIV-011', 'GEO-004', 'GEO-005', 'HIS-001']
+  SOC_9_REVIEW: ['CIV-009', 'CIV-010', 'CIV-011', 'GEO-004', 'GEO-005', 'HIS-001'],
+  'CHI-001': ['CHI-001'], 'CHI-002': ['CHI-002'], 'CHI-003': ['CHI-003'], 'CHI-004': ['CHI-004'],
+  'CHI-005': ['CHI-005'], 'CHI-006': ['CHI-006'], 'CHI-007': ['CHI-007'], 'CHI-008': ['CHI-008'],
+  'CHI-009': ['CHI-009'], 'CHI-010': ['CHI-010'], 'CHI-011': ['CHI-011'], 'CHI-012': ['CHI-012'],
+  'ENG-001': ['ENG-001'], 'ENG-002': ['ENG-002'], 'ENG-003': ['ENG-003'], 'ENG-004': ['ENG-004'],
+  'ENG-005': ['ENG-005'], 'ENG-006': ['ENG-006'], 'ENG-007': ['ENG-007'], 'ENG-008': ['ENG-008'],
+  'ENG-009': ['ENG-009'], 'ENG-010': ['ENG-010'],
+  'TEC-001': ['TEC-001'], 'TEC-002': ['TEC-002'], 'TEC-003': ['TEC-003'], 'TEC-004': ['TEC-004'], 'TEC-005': ['TEC-005'],
+  'ART-001': ['ART-001'], 'ART-002': ['ART-002'], 'ART-003': ['ART-003'], 'ART-004': ['ART-004'],
+  'HPE-001': ['HPE-001'], 'HPE-002': ['HPE-002'], 'HPE-003': ['HPE-003'], 'HPE-004': ['HPE-004'],
+  'INT-001': ['INT-001'], 'INT-002': ['INT-002'], 'INT-003': ['INT-003'], 'INT-004': ['INT-004']
 };
 
 const BG_THEMES = {

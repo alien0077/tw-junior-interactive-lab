@@ -9,12 +9,24 @@
     { key: 'bio', name: '🌿 生物秘境島', subtitle: '細胞滲透・循環・神經恆定・孟德爾遺傳與生態', color: '#35684D' },
     { key: 'physchem', name: '⚗️ 理化實驗島', subtitle: '浮力・光學・熱學・化學計量・力學與電路', color: '#B24C3E' },
     { key: 'earth', name: '🌋 地科天文島', subtitle: '板塊地層・天氣圖與日地月潮汐', color: '#4A5568' },
-    { key: 'social', name: '🧭 社會人文島', subtitle: '台灣地形焚風・歷史脈絡・法律與五權制衡', color: '#8A583B' }
+    { key: 'social', name: '🧭 社會人文島', subtitle: '台灣地形焚風・歷史脈絡・法律與五權制衡', color: '#8A583B' },
+    { key: 'chinese', name: '📜 國文語文館', subtitle: '形音義・修辭・文言句式・古典詩詞與閱讀寫作', color: '#7C3A2D' },
+    { key: 'english', name: '🔤 英文語境館', subtitle: '拼讀發音・核心搭配詞・時態句型與閱讀聽說', color: '#2A627C' },
+    { key: 'tech', name: '⚙️ 科技工程館', subtitle: '演算法・程式設計・資安與機構能源設計', color: '#3E5C76' },
+    { key: 'art', name: '🎨 藝術美感館', subtitle: '視覺色彩・音樂節奏・舞臺表演與文化創作', color: '#8C4A6E' },
+    { key: 'hpe', name: '🏃 健康與體育館', subtitle: '身體系統・體適能・均衡營養與心理健康', color: '#2F7A5B' },
+    { key: 'integrated', name: '🌱 綜合活動館', subtitle: '自主學習・生涯探索・團隊服務與環境永續', color: '#6B6E3A' }
   ];
 
   function getUnitIslandKey(unit) {
     if (unit.subject === 'math') return 'math';
     if (unit.subject === 'social') return 'social';
+    if (unit.subject === 'chinese') return 'chinese';
+    if (unit.subject === 'english') return 'english';
+    if (unit.subject === 'tech') return 'tech';
+    if (unit.subject === 'art') return 'art';
+    if (unit.subject === 'hpe') return 'hpe';
+    if (unit.subject === 'integrated') return 'integrated';
     if (unit.subjectLabel && unit.subjectLabel.indexOf('生物') !== -1) return 'bio';
     if (unit.subjectLabel && unit.subjectLabel.indexOf('地科') !== -1) return 'earth';
     return 'physchem';
@@ -119,7 +131,10 @@
 
     function buildCompassDock() {
       if (!worldCompassDock) return;
-      worldCompassDock.innerHTML = ISLAND_GROUPS.map(function (grp) {
+      var worldIslandKeys = { math: true, bio: true, physchem: true, earth: true, social: true };
+      worldCompassDock.innerHTML = ISLAND_GROUPS.filter(function (grp) {
+        return !!worldIslandKeys[grp.key];
+      }).map(function (grp) {
         return '<button class="compass-island-btn" data-island="' + grp.key + '" style="--island-col:' + grp.color + ';" type="button">' + grp.name + '</button>';
       }).join('');
 

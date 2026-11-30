@@ -108,21 +108,27 @@
   <section id="catalog-view" class="atlas-index-view hidden">
     <div class="atlas-index-header">
       <div>
-        <div class="world-hud-kicker">FIELD LEDGER · FULL 43-UNIT INDEX</div>
-        <h2>國中全科 43 單元航海索引帳本</h2>
-        <p>依五座知識島嶼分章收錄，支援直達「互動實驗／3D 模型」與「完整題型講義」。</p>
+        <div class="world-hud-kicker">FIELD LEDGER · FULL 82-UNIT / 145-MODEL INDEX</div>
+        <h2>國中全科 82 單元航海索引帳本（完整對應 145 件 3D GLB 模型）</h2>
+        <p>涵蓋數學、自然、社會、國文、英文、科技、藝術、健體與綜合全學科，支援直達 Three.js 3D 實體模型互動檢視。</p>
       </div>
       <button id="btn-back-world-from-atlas" class="btn-primary" type="button">🏝 回到 3D 群島探索</button>
     </div>
 
     <div class="filter-bar">
-      <div class="subject-tabs" role="tablist" aria-label="島嶼篩選">
-        <button class="filter-tab active" data-subject="all">全部島嶼 (43)</button>
-        <button class="filter-tab" data-subject="math">📐 數學幾何島 (18)</button>
-        <button class="filter-tab" data-subject="bio">🌿 生物秘境島 (6)</button>
-        <button class="filter-tab" data-subject="physchem">⚗️ 理化實驗島 (8)</button>
-        <button class="filter-tab" data-subject="earth">🌋 地科天文島 (2)</button>
-        <button class="filter-tab" data-subject="social">🧭 社會人文島 (9)</button>
+      <div class="subject-tabs" role="tablist" aria-label="學科篩選">
+        <button class="filter-tab active" data-subject="all">全部學科 (82)</button>
+        <button class="filter-tab" data-subject="math">📐 數學 (18)</button>
+        <button class="filter-tab" data-subject="bio">🌿 生物 (6)</button>
+        <button class="filter-tab" data-subject="physchem">⚗️ 理化 (8)</button>
+        <button class="filter-tab" data-subject="earth">🌋 地科 (2)</button>
+        <button class="filter-tab" data-subject="social">🧭 社會 (9)</button>
+        <button class="filter-tab" data-subject="chinese">📜 國文 (12)</button>
+        <button class="filter-tab" data-subject="english">🔤 英文 (10)</button>
+        <button class="filter-tab" data-subject="tech">⚙️ 科技 (5)</button>
+        <button class="filter-tab" data-subject="art">🎨 藝術 (4)</button>
+        <button class="filter-tab" data-subject="hpe">🏃 健體 (4)</button>
+        <button class="filter-tab" data-subject="integrated">🌱 綜合 (4)</button>
       </div>
 
       <div class="grade-filters">
@@ -203,10 +209,11 @@
   <script defer src="js/units/sci-3-3.js"></script>
   <script defer src="js/units/soc-g1-c3.js"></script>
 
-  <!-- Phase 2 & 3 全科剩餘 37 單元 -->
+  <!-- Phase 2 & 3 全科剩餘 37 單元 + 延伸 6 科 39 單元 -->
   <script defer src="js/units/math-pack.js"></script>
   <script defer src="js/units/sci-pack.js"></script>
   <script defer src="js/units/soc-pack.js"></script>
+  <script defer src="js/units/extended-39-pack.js"></script>
 
   <!-- 主控制器 -->
   <script defer src="js/app.js"></script>
