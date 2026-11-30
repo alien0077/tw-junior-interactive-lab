@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import JuniorGLBViewer from './glb-viewer-3d.js';
+import JuniorGLBViewer, { createProjectedCalloutLayer, MODEL_ANNOTATIONS } from './glb-viewer-3d.js?v=20261130b';
 
 /**
  * 國中知識群島 — 7 大互動參數 3D GLB 實驗台 + 全科 82 單元 GLB 檢視器
@@ -374,6 +374,8 @@ function createInteractiveGLBStage(containerEl, meta, opts = {}) {
   const overlayGroup = new THREE.Group();
   scene.add(overlayGroup);
 
+  const callouts = createProjectedCalloutLayer(canvasBox, camera, modelAnchor, { darkBg: isDark, visible: true });
+
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
   const glbCache = new Map();
@@ -486,6 +488,7 @@ function createInteractiveGLBStage(containerEl, meta, opts = {}) {
     if (tickCb) tickCb(dt, now / 1000);
     controls.update();
     renderer.render(scene, camera);
+    callouts.update();
   }
   rafId = requestAnimationFrame(animate);
 
@@ -494,6 +497,7 @@ function createInteractiveGLBStage(containerEl, meta, opts = {}) {
     loadSeq += 1;
     cancelAnimationFrame(rafId);
     ro.disconnect();
+    callouts.dispose();
     controls.dispose();
     if (currentGlbObj) {
       modelAnchor.remove(currentGlbObj);
@@ -521,6 +525,7 @@ function createInteractiveGLBStage(containerEl, meta, opts = {}) {
     keyLight,
     modelAnchor,
     overlayGroup,
+    callouts,
     toolbar,
     readout,
     loadGLB,
@@ -556,30 +561,6 @@ function mountCellModel(containerEl, meta) {
     waterParticles.push({ mesh: m, angle, elev, phase });
   }
 
-  // 3D 高對比指示線與標牌群組（指向細胞 GLB 對應構造）
-  const plantLabels = [
-    { text: '纖維素細胞壁（剛性保護）', pos: [1.18, 1.28, 0.25], target: [0.68, 0.38, 0.35], dot: '#4ADE80' },
-    { text: '大型中央液胞（儲水膨壓）', pos: [-0.05, 1.52, -0.15], target: [-0.12, 0.48, 0.05], dot: '#38BDF8' },
-    { text: '細胞膜（高張時質壁分離）', pos: [-1.18, 1.24, 0.22], target: [-0.58, 0.44, 0.3], dot: '#FACC15' },
-    { text: '葉綠體（光合作用）', pos: [1.05, 0.78, 0.58], target: [0.35, 0.42, 0.28], dot: '#A3E635' },
-    { text: '粒線體（呼吸作用）', pos: [-1.02, 0.72, 0.56], target: [-0.28, 0.52, 0.22], dot: '#FB7185' }
-  ].map((l) => {
-    const c = createCallout(l.text, l.pos, l.target, { dotColor: l.dot, darkBg: true });
-    stage.overlayGroup.add(c);
-    return c;
-  });
-
-  const animalLabels = [
-    { text: '動物細胞膜（無細胞壁保護）', pos: [-1.15, 1.38, 0.28], target: [-0.62, 0.58, 0.3], dot: '#FACC15' },
-    { text: '細胞核（遺傳中樞）', pos: [0.08, 1.58, 0.05], target: [0.0, 0.72, 0.05], dot: '#C084FC' },
-    { text: '粒線體（能量工廠）', pos: [1.12, 0.82, 0.45], target: [0.42, 0.52, 0.28], dot: '#FB7185' }
-  ].map((l) => {
-    const c = createCallout(l.text, l.pos, l.target, { dotColor: l.dot, darkBg: true });
-    c.visible = false;
-    stage.overlayGroup.add(c);
-    return c;
-  });
-
   state.showLabels = true;
 
   function syncCell() {
@@ -587,10 +568,10 @@ function mountCellModel(containerEl, meta) {
     stage.loadGLB(
       isPlant ? 'assets/models/NAT-BIO-015.glb' : 'assets/models/NAT-BIO-001.glb',
       isPlant ? 'NAT-BIO-015 植物細胞 GLB' : 'NAT-BIO-001 動物細胞 GLB',
-      1.82
+      1.68
     );
-    plantLabels.forEach((s) => { s.visible = state.showLabels && isPlant; });
-    animalLabels.forEach((s) => { s.visible = state.showLabels && !isPlant; });
+    stage.callouts.setAnnotations(isPlant ? MODEL_ANNOTATIONS['NAT-BIO-015'] : MODEL_ANNOTATIONS['NAT-BIO-001']);
+    stage.callouts.setVisible(state.showLabels);
 
     const solText = {
       hypo: isPlant
@@ -714,15 +695,23 @@ function mountHeartModel(containerEl, meta) {
     blueOrbs.push({ mesh: b, offset: i / 8 });
   }
 
-  const lblAorta = createCallout('主動脈・左心室（體循環・充氧血）', [1.22, 1.66, 0.25], [0.22, 1.12, 0.22], { dotColor: '#F87171', darkBg: true });
-  const lblPulm = createCallout('肺動脈・右心室（肺循環・缺氧血）', [-1.22, 1.56, 0.25], [-0.24, 1.02, 0.22], { dotColor: '#60A5FA', darkBg: true });
-  stage.overlayGroup.add(lblAorta, lblPulm);
-
   function updateReadout() {
     systemicGroup.visible = state.loop === 'both' || state.loop === 'systemic';
     pulmonaryGroup.visible = state.loop === 'both' || state.loop === 'pulmonary';
-    lblAorta.visible = systemicGroup.visible;
-    lblPulm.visible = pulmonaryGroup.visible;
+    const ann = [];
+    if (systemicGroup.visible) {
+      ann.push(
+        { label: '主動脈（充氧血）', target: [0.16, 1.28, 0.12], color: '#FB7185', side: 'right', ySlot: 0.16 },
+        { label: '左心室（壁最厚）', target: [0.24, 0.52, 0.22], color: '#F43F5E', side: 'right', ySlot: 0.56 }
+      );
+    }
+    if (pulmonaryGroup.visible) {
+      ann.push(
+        { label: '肺動脈（缺氧血）', target: [-0.18, 1.18, 0.14], color: '#60A5FA', side: 'left', ySlot: 0.18 },
+        { label: '右心室', target: [-0.24, 0.54, 0.22], color: '#38BDF8', side: 'left', ySlot: 0.56 }
+      );
+    }
+    stage.callouts.setAnnotations(ann);
 
     const bpm = state.rate === 'exercise' ? 135 : 72;
     const desc = {
@@ -1013,31 +1002,14 @@ function mountFoehnModel(containerEl, meta) {
     airParticles.push({ mesh: m, mat, offset: i / 18 });
   }
 
-  let lblWindward = null;
-  const lblPeak = createCallout('山頂 3000m：水氣凝結成雲雨', [0, 1.92, 0], [0, 1.38, 0], { dotColor: '#334155', darkBg: false });
-  let lblLeeward = null;
-  stage.overlayGroup.add(lblPeak);
-
   function updateFoehn() {
     const isEast = state.wind === 'east';
-    if (lblWindward) { stage.overlayGroup.remove(lblWindward); disposeObject3D(lblWindward); }
-    if (lblLeeward) { stage.overlayGroup.remove(lblLeeward); disposeObject3D(lblLeeward); }
-    lblWindward = createCallout(
-      '迎風面：濕絕熱降溫 −0.6°C/100m（降雨）',
-      [isEast ? 1.28 : -1.28, 1.32, 0.25],
-      [isEast ? 0.65 : -0.65, 0.68, 0.12],
-      { dotColor: '#0284C7', darkBg: false }
-    );
-    lblLeeward = createCallout(
-      '背風面：乾絕熱增溫 +1.0°C/100m（焚風！）',
-      [isEast ? -1.28 : 1.28, 1.32, 0.25],
-      [isEast ? -0.65 : 0.65, 0.68, 0.12],
-      { dotColor: '#EA580C', darkBg: false }
-    );
-    stage.overlayGroup.add(lblWindward, lblLeeward);
-    lblWindward.visible = state.showLabels;
-    lblPeak.visible = state.showLabels;
-    lblLeeward.visible = state.showLabels;
+    stage.callouts.setAnnotations([
+      { label: '山頂 3000m 凝結降雨', target: [0, 0.92, 0], color: '#334155', side: 'right', ySlot: 0.14 },
+      { label: '迎風面 −0.6°C/100m', target: [isEast ? 0.52 : -0.52, 0.45, 0.15], color: '#0284C7', side: isEast ? 'right' : 'left', ySlot: 0.46 },
+      { label: '背風面焚風 +1.0°C/100m', target: [isEast ? -0.52 : 0.52, 0.45, 0.15], color: '#EA580C', side: isEast ? 'left' : 'right', ySlot: 0.46 }
+    ]);
+    stage.callouts.setVisible(state.showLabels);
 
     stage.readout.innerHTML =
       `<strong>🌬 GEO-006 臺灣立體地形 GLB｜${isEast ? '東側迎風（花蓮降雨）→ 西側背風（台中／新竹焚風）' : '西側迎風（西南氣流降雨）→ 東側背風（台東大武焚風）'}</strong>` +
@@ -1102,15 +1074,13 @@ function mountGeologyModel(containerEl, meta) {
   magmaLight.position.set(0, 0.9, 0.8);
   stage.overlayGroup.add(magmaLight);
 
-  const lblOld = createCallout('底層沉積岩（最早生成）', [-1.18, 0.62, 0.45], [-0.45, 0.26, 0.25], { dotColor: '#F59E0B', darkBg: true });
-  const lblCut = createCallout('火成岩脈切穿（最新事件！）', [1.15, 1.52, 0.35], [0.18, 0.85, 0.22], { dotColor: '#FB7185', darkBg: true });
-  stage.overlayGroup.add(lblOld, lblCut);
-
   function applyStage(idx) {
     activeIdx = idx;
     const s = STAGES[idx];
     stage.loadGLB(s.glb, `地質階段 ${s.label} GLB`, 1.65);
-    lblCut.visible = idx >= 4;
+    const ann = [{ label: '底層沉積岩（最老）', target: [-0.36, 0.28, 0.22], color: '#FACC15', side: 'left', ySlot: 0.48 }];
+    if (idx >= 4) ann.push({ label: '火成岩脈切穿（最新）', target: [0.22, 0.72, 0.18], color: '#FB7185', side: 'right', ySlot: 0.18 });
+    stage.callouts.setAnnotations(ann);
     magmaLight.intensity = s.glow * 3.2;
     stage.readout.innerHTML =
       `<strong>🌋 階段 ${s.label}（GLB 實體地質模型）</strong>` +

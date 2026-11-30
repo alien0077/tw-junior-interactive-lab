@@ -68,10 +68,213 @@ export const UNIT_MODEL_MAP = {
 };
 
 const BG_THEMES = {
-  paper: { label: '📜 手札紙底', bg: 0xF3EEE2, grid1: 0xC8BFA8, grid2: 0xDED7C5 },
-  studio: { label: '☀ 棚燈白底', bg: 0xF6F8FA, grid1: 0xCBD5E1, grid2: 0xE2E8F0 },
-  dark: { label: '🌗 深色展台', bg: 0x182028, grid1: 0x3A4A5C, grid2: 0x26323F }
+  paper: { label: '📜 手札紙底', bg: 0xF3EEE2, grid1: 0xC8BFA8, grid2: 0xDED7C5, dark: false },
+  studio: { label: '☀ 棚燈白底', bg: 0xF6F8FA, grid1: 0xCBD5E1, grid2: 0xE2E8F0, dark: false },
+  dark: { label: '🌗 深色展台', bg: 0x182028, grid1: 0x3A4A5C, grid2: 0x26323F, dark: true }
 };
+
+/**
+ * 關鍵 GLB 模型的精準構造標註（座標對應標準化後的 GLB 空間，高約 1.68、底面 y≈0.02）
+ */
+export const MODEL_ANNOTATIONS = {
+  'NAT-BIO-015': [
+    { label: '細胞核', target: [-0.25, 0.36, 0.22], color: '#F472B6', side: 'left', ySlot: 0.16 },
+    { label: '大型中央液胞', target: [0.22, 0.36, 0.14], color: '#38BDF8', side: 'right', ySlot: 0.16 },
+    { label: '粒線體', target: [0.04, 0.42, -0.14], color: '#FB923C', side: 'left', ySlot: 0.34 },
+    { label: '葉綠體', target: [0.34, 0.32, 0.38], color: '#4ADE80', side: 'right', ySlot: 0.36 },
+    { label: '細胞膜', target: [-0.56, 0.28, 0.36], color: '#FACC15', side: 'left', ySlot: 0.56 },
+    { label: '纖維素細胞壁', target: [0.64, 0.22, 0.38], color: '#22C55E', side: 'right', ySlot: 0.58 }
+  ],
+  'NAT-BIO-001': [
+    { label: '細胞核（遺傳中樞）', target: [0.06, 0.46, -0.10], color: '#F472B6', side: 'right', ySlot: 0.16 },
+    { label: '內質網', target: [-0.16, 0.32, 0.14], color: '#38BDF8', side: 'left', ySlot: 0.22 },
+    { label: '粒線體（能量工廠）', target: [-0.42, 0.28, 0.38], color: '#FB923C', side: 'left', ySlot: 0.48 },
+    { label: '高基氏體', target: [0.30, 0.26, 0.36], color: '#E879F9', side: 'right', ySlot: 0.44 },
+    { label: '細胞膜（無細胞壁）', target: [0.68, 0.22, 0.16], color: '#FACC15', side: 'right', ySlot: 0.66 }
+  ],
+  'NAT-BIO-002': [
+    { label: '磷脂質雙層細胞膜', target: [0.0, 0.55, 0.12], color: '#FACC15', side: 'left', ySlot: 0.20 },
+    { label: '運輸蛋白通道', target: [0.32, 0.52, 0.18], color: '#38BDF8', side: 'right', ySlot: 0.22 },
+    { label: '擴散／滲透分子', target: [-0.35, 0.85, 0.10], color: '#4ADE80', side: 'left', ySlot: 0.52 }
+  ],
+  'NAT-BIO-006': [
+    { label: '主動脈（充氧血）', target: [0.16, 1.28, 0.12], color: '#FB7185', side: 'right', ySlot: 0.16 },
+    { label: '肺動脈（缺氧血）', target: [-0.18, 1.18, 0.14], color: '#60A5FA', side: 'left', ySlot: 0.18 },
+    { label: '左心室（壁最厚）', target: [0.24, 0.52, 0.22], color: '#F43F5E', side: 'right', ySlot: 0.56 },
+    { label: '右心室', target: [-0.24, 0.54, 0.22], color: '#38BDF8', side: 'left', ySlot: 0.56 }
+  ],
+  'NAT-PHY-013': [
+    { label: '凸透鏡（會聚光線）', target: [0.0, 0.72, 0.08], color: '#38BDF8', side: 'left', ySlot: 0.20 },
+    { label: '折射光軸與焦點', target: [0.42, 0.65, 0.12], color: '#FACC15', side: 'right', ySlot: 0.24 }
+  ],
+  'NAT-PHY-016': [
+    { label: '電源供應端', target: [-0.45, 0.35, 0.25], color: '#FACC15', side: 'left', ySlot: 0.22 },
+    { label: '串／並聯負載元件', target: [0.38, 0.42, 0.20], color: '#38BDF8', side: 'right', ySlot: 0.24 }
+  ],
+  'GEO-006': [
+    { label: '中央山脈主脊', target: [0.0, 0.85, 0.0], color: '#FACC15', side: 'right', ySlot: 0.16 },
+    { label: '東側迎風坡（多雨）', target: [0.48, 0.42, 0.15], color: '#38BDF8', side: 'right', ySlot: 0.48 },
+    { label: '西側背風坡（焚風區）', target: [-0.48, 0.42, 0.15], color: '#FB923C', side: 'left', ySlot: 0.48 }
+  ],
+  'NAT-EAR-002': [
+    { label: '板塊聚合擠壓帶', target: [-0.28, 0.55, 0.20], color: '#FACC15', side: 'left', ySlot: 0.22 },
+    { label: '岩漿侵入／火山活動', target: [0.28, 0.72, 0.15], color: '#FB7185', side: 'right', ySlot: 0.24 }
+  ],
+  'NAT-EAR-007': [
+    { label: '日地月軌道平面', target: [0.0, 0.68, 0.0], color: '#FACC15', side: 'left', ySlot: 0.20 },
+    { label: '月球公轉與盈虧', target: [0.48, 0.62, 0.18], color: '#38BDF8', side: 'right', ySlot: 0.24 }
+  ]
+};
+
+/**
+ * 在 canvasBox 上建立「高對比雙層描邊 SVG 指示線 + 防裁切 HTML 標牌」投影圖層
+ * 自動隨 3D 模型旋轉縮放即時投影，確保手機與桌機皆清晰指出對應元件。
+ */
+export function createProjectedCalloutLayer(canvasBox, camera, anchorGroup, opts = {}) {
+  let darkBg = !!opts.darkBg;
+  let visible = opts.visible !== false;
+  let items = [];
+
+  const layer = document.createElement('div');
+  layer.className = 'glb-callout-layer';
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('class', 'glb-callout-svg');
+  layer.appendChild(svg);
+  canvasBox.appendChild(layer);
+
+  const tmpVec = new THREE.Vector3();
+
+  function clearDom() {
+    svg.innerHTML = '';
+    layer.querySelectorAll('.glb-callout-badge').forEach((el) => el.remove());
+    items = [];
+  }
+
+  function setAnnotations(list) {
+    clearDom();
+    if (!Array.isArray(list) || list.length === 0) return;
+
+    items = list.map((cfg) => {
+      const color = cfg.color || '#FACC15';
+      const haloLine = document.createElementNS(svgNS, 'polyline');
+      haloLine.setAttribute('fill', 'none');
+      haloLine.setAttribute('stroke-width', '5');
+      haloLine.setAttribute('stroke-linecap', 'round');
+      haloLine.setAttribute('stroke-linejoin', 'round');
+
+      const mainLine = document.createElementNS(svgNS, 'polyline');
+      mainLine.setAttribute('fill', 'none');
+      mainLine.setAttribute('stroke', color);
+      mainLine.setAttribute('stroke-width', '2.5');
+      mainLine.setAttribute('stroke-linecap', 'round');
+      mainLine.setAttribute('stroke-linejoin', 'round');
+
+      const pinOuter = document.createElementNS(svgNS, 'circle');
+      pinOuter.setAttribute('r', '7');
+
+      const pinInner = document.createElementNS(svgNS, 'circle');
+      pinInner.setAttribute('r', '4.2');
+      pinInner.setAttribute('fill', color);
+
+      svg.appendChild(haloLine);
+      svg.appendChild(mainLine);
+      svg.appendChild(pinOuter);
+      svg.appendChild(pinInner);
+
+      const badge = document.createElement('div');
+      badge.className = 'glb-callout-badge';
+      badge.style.borderColor = color;
+      badge.innerHTML = `<span class="glb-callout-dot" style="background:${color};"></span><span>${cfg.label}</span>`;
+      layer.appendChild(badge);
+
+      return {
+        cfg,
+        localPos: new THREE.Vector3(cfg.target[0], cfg.target[1], cfg.target[2]),
+        haloLine,
+        mainLine,
+        pinOuter,
+        pinInner,
+        badge
+      };
+    });
+    updateTheme(darkBg);
+  }
+
+  function updateTheme(isDark) {
+    darkBg = !!isDark;
+    const haloStroke = darkBg ? 'rgba(8, 12, 18, 0.92)' : 'rgba(255, 255, 255, 0.96)';
+    const pinRing = darkBg ? '#FFFFFF' : '#1E252B';
+    for (const it of items) {
+      it.haloLine.setAttribute('stroke', haloStroke);
+      it.pinOuter.setAttribute('fill', pinRing);
+      it.badge.classList.toggle('is-dark-stage', darkBg);
+    }
+  }
+
+  function setVisible(v) {
+    visible = !!v;
+    layer.style.display = visible ? 'block' : 'none';
+  }
+
+  function update() {
+    if (!visible || items.length === 0) return;
+    const w = canvasBox.clientWidth || 360;
+    const h = canvasBox.clientHeight || 420;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+    const padX = 8;
+    const topSafe = 46; // 避開頂部提示條與重置視角按鈕
+    const usableH = Math.max(120, h - topSafe - 16);
+
+    for (const it of items) {
+      tmpVec.copy(it.localPos);
+      if (anchorGroup) anchorGroup.localToWorld(tmpVec);
+      tmpVec.project(camera);
+
+      const behind = tmpVec.z > 1 || tmpVec.z < -1;
+      const tx = (tmpVec.x * 0.5 + 0.5) * w;
+      const ty = (-tmpVec.y * 0.5 + 0.5) * h;
+
+      const showItem = !behind && tx >= -20 && tx <= w + 20 && ty >= 0 && ty <= h + 20;
+      const disp = showItem ? '' : 'none';
+      it.haloLine.style.display = disp;
+      it.mainLine.style.display = disp;
+      it.pinOuter.style.display = disp;
+      it.pinInner.style.display = disp;
+      it.badge.style.display = disp;
+      if (!showItem) continue;
+
+      const bw = it.badge.offsetWidth || 96;
+      const bh = it.badge.offsetHeight || 24;
+      const isRight = it.cfg.side === 'right' || (it.cfg.side !== 'left' && tx >= w * 0.5);
+      const bx = isRight ? Math.max(padX, w - bw - padX) : padX;
+      const by = Math.max(topSafe, Math.min(h - bh - 8, topSafe + (it.cfg.ySlot ?? 0.3) * usableH));
+
+      it.badge.style.left = `${bx}px`;
+      it.badge.style.top = `${by}px`;
+
+      const anchorX = isRight ? bx : bx + bw;
+      const anchorY = by + bh / 2;
+      const elbowX = isRight ? Math.max(tx + 10, bx - 14) : Math.min(tx - 10, bx + bw + 14);
+      const pts = `${tx.toFixed(1)},${ty.toFixed(1)} ${elbowX.toFixed(1)},${anchorY.toFixed(1)} ${anchorX.toFixed(1)},${anchorY.toFixed(1)}`;
+
+      it.haloLine.setAttribute('points', pts);
+      it.mainLine.setAttribute('points', pts);
+      it.pinOuter.setAttribute('cx', tx.toFixed(1));
+      it.pinOuter.setAttribute('cy', ty.toFixed(1));
+      it.pinInner.setAttribute('cx', tx.toFixed(1));
+      it.pinInner.setAttribute('cy', ty.toFixed(1));
+    }
+  }
+
+  function dispose() {
+    clearDom();
+    if (layer.parentNode) layer.parentNode.removeChild(layer);
+  }
+
+  return { setAnnotations, updateTheme, setVisible, update, dispose };
+}
 
 let manifestCache = null;
 let manifestPromise = null;
@@ -272,10 +475,12 @@ export function createGLBStage(containerEl, options = {}) {
   let currentGroup = null;
   let currentMeta = null;
   let wireframeOn = false;
+  let calloutsOn = true;
   let currentTheme = 'paper';
   let loadSeq = 0;
   let disposed = false;
   let rafId = 0;
+  const calloutLayer = createProjectedCalloutLayer(canvasBox, camera, null, { darkBg: false, visible: true });
 
   function applyTheme(themeKey) {
     const t = BG_THEMES[themeKey] || BG_THEMES.paper;
@@ -287,6 +492,7 @@ export function createGLBStage(containerEl, options = {}) {
     gridHelper = new THREE.GridHelper(4.8, 16, t.grid1, t.grid2);
     gridHelper.position.y = 0;
     scene.add(gridHelper);
+    calloutLayer.updateTheme(!!t.dark);
     toolbar.querySelectorAll('[data-theme]').forEach((b) => {
       b.classList.toggle('active', b.dataset.theme === themeKey);
     });
@@ -331,6 +537,16 @@ export function createGLBStage(containerEl, options = {}) {
     btnWire.classList.toggle('active', wireframeOn);
   });
 
+  const btnCallouts = document.createElement('button');
+  btnCallouts.type = 'button';
+  btnCallouts.className = 'btn-light active';
+  btnCallouts.textContent = '🏷 構造指示線';
+  btnCallouts.addEventListener('click', () => {
+    calloutsOn = !calloutsOn;
+    calloutLayer.setVisible(calloutsOn);
+    btnCallouts.classList.toggle('active', calloutsOn);
+  });
+
   const btnReset = document.createElement('button');
   btnReset.type = 'button';
   btnReset.className = 'btn-light';
@@ -339,6 +555,7 @@ export function createGLBStage(containerEl, options = {}) {
 
   toolbar.appendChild(btnRotate);
   toolbar.appendChild(btnWire);
+  toolbar.appendChild(btnCallouts);
   toolbar.appendChild(btnReset);
 
   const themeWrap = document.createElement('div');
@@ -432,6 +649,21 @@ export function createGLBStage(containerEl, options = {}) {
 
         const stats = countGeometryStats(model);
         setLoading(false);
+        const specificAnn = MODEL_ANNOTATIONS[meta.unit_id];
+        if (specificAnn && specificAnn.length > 0) {
+          calloutLayer.setAnnotations(specificAnn);
+        } else {
+          calloutLayer.setAnnotations([
+            {
+              label: `${meta.unit_id}｜${meta.title}`,
+              target: [scaledCenter.x, scaledCenter.y, scaledCenter.z],
+              color: '#F59E0B',
+              side: 'right',
+              ySlot: 0.14
+            }
+          ]);
+        }
+        calloutLayer.setVisible(calloutsOn);
         readout.innerHTML =
           `<strong>🧊 ${meta.unit_id}｜${meta.title}</strong>` +
           `<div class="glb-meta-pills">` +
@@ -490,6 +722,7 @@ export function createGLBStage(containerEl, options = {}) {
     rafId = requestAnimationFrame(animate);
     controls.update();
     renderer.render(scene, camera);
+    calloutLayer.update();
   }
   animate();
 
@@ -504,6 +737,7 @@ export function createGLBStage(containerEl, options = {}) {
     loadSeq += 1;
     cancelAnimationFrame(rafId);
     ro.disconnect();
+    calloutLayer.dispose();
     controls.dispose();
     if (currentGroup) {
       scene.remove(currentGroup);
