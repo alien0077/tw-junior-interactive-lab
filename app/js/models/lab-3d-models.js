@@ -99,7 +99,7 @@ function createLabelSprite(text, options = {}) {
     color = '#1E252B',
     dotColor = null,
     fontSize = 24,
-    scale = 0.0052
+    scale = 0.0046
   } = options;
 
   const canvas = document.createElement('canvas');
@@ -118,17 +118,17 @@ function createLabelSprite(text, options = {}) {
   ctx.scale(2, 2);
 
   ctx.fillStyle = bg;
-  ctx.strokeStyle = border;
-  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = dotColor || border;
+  ctx.lineWidth = dotColor ? 3.4 : 2.2;
   ctx.beginPath();
-  ctx.roundRect(1, 1, w - 2, h - 2, 7);
+  ctx.roundRect(2, 2, w - 4, h - 4, 8);
   ctx.fill();
   ctx.stroke();
 
   if (dotColor) {
     ctx.fillStyle = dotColor;
     ctx.beginPath();
-    ctx.arc(padX + 6, h / 2, 5.5, 0, Math.PI * 2);
+    ctx.arc(padX + 6, h / 2, 6, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -144,8 +144,73 @@ function createLabelSprite(text, options = {}) {
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
   const sprite = new THREE.Sprite(mat);
   sprite.scale.set(w * scale, h * scale, 1);
-  sprite.renderOrder = 20;
+  sprite.renderOrder = 22;
   return sprite;
+}
+
+/**
+ * 建立帶高對比 3D 指示線與目標錨點的立體標牌（避免手機螢幕看不出指向哪個元件）
+ */
+function createCallout(text, labelPos, targetPos, options = {}) {
+  const {
+    dotColor = '#FACC15',
+    darkBg = true,
+    scale = 0.0046
+  } = options;
+
+  const group = new THREE.Group();
+  const pLabel = new THREE.Vector3(labelPos[0], labelPos[1], labelPos[2]);
+  const pTarget = new THREE.Vector3(targetPos[0], targetPos[1], targetPos[2]);
+  // 折點讓指示線先垂直上升再連往標牌，視覺更像解剖圖鑑
+  const pElbow = new THREE.Vector3(
+    pTarget.x + (pLabel.x - pTarget.x) * 0.35,
+    pTarget.y + (pLabel.y - pTarget.y) * 0.72,
+    pTarget.z + (pLabel.z - pTarget.z) * 0.35
+  );
+
+  // 外層高對比描邊管 + 內層亮色指示線（確保深底與淺底都清晰可見）
+  const curve = new THREE.CatmullRomCurve3([pTarget, pElbow, pLabel]);
+  const outlineMat = new THREE.MeshBasicMaterial({
+    color: darkBg ? 0x0B0F14 : 0xFFFFFF,
+    depthTest: false,
+    transparent: true,
+    opacity: 0.92
+  });
+  const outlineMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.017, 6, false), outlineMat);
+  outlineMesh.renderOrder = 18;
+  group.add(outlineMesh);
+
+  const lineMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(dotColor),
+    depthTest: false
+  });
+  const lineMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.0105, 6, false), lineMat);
+  lineMesh.renderOrder = 19;
+  group.add(lineMesh);
+
+  // 目標錨點：外圈對比光環 + 實心亮點
+  const pinHalo = new THREE.Mesh(
+    new THREE.SphereGeometry(0.052, 14, 14),
+    new THREE.MeshBasicMaterial({ color: darkBg ? 0xFFFFFF : 0x1E252B, depthTest: false, transparent: true, opacity: 0.95 })
+  );
+  pinHalo.position.copy(pTarget);
+  pinHalo.renderOrder = 20;
+  group.add(pinHalo);
+
+  const pinCore = new THREE.Mesh(
+    new THREE.SphereGeometry(0.036, 14, 14),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(dotColor), depthTest: false })
+  );
+  pinCore.position.copy(pTarget);
+  pinCore.renderOrder = 21;
+  group.add(pinCore);
+
+  // 標牌卡片
+  const sprite = createLabelSprite(text, { dotColor, scale });
+  sprite.position.copy(pLabel);
+  group.add(sprite);
+
+  return group;
 }
 
 function addToolbarGroup(toolbar, labelText) {
@@ -491,41 +556,41 @@ function mountCellModel(containerEl, meta) {
     waterParticles.push({ mesh: m, angle, elev, phase });
   }
 
-  // 3D 標牌群組
+  // 3D 高對比指示線與標牌群組（指向細胞 GLB 對應構造）
   const plantLabels = [
-    { text: '纖維素細胞壁（剛性保護）', pos: [-1.15, 1.48, 0.4], dot: '#4CAF50' },
-    { text: '大型中央液胞（儲水膨壓）', pos: [0.05, 1.65, 0.2], dot: '#38BDF8' },
-    { text: '細胞膜（高張時質壁分離）', pos: [1.18, 1.25, 0.3], dot: '#F59E0B' },
-    { text: '葉綠體（光合作用）', pos: [-1.05, 0.65, 0.55], dot: '#22C55E' },
-    { text: '粒線體（呼吸作用）', pos: [0.95, 0.45, 0.55], dot: '#EF4444' }
+    { text: '纖維素細胞壁（剛性保護）', pos: [1.18, 1.28, 0.25], target: [0.68, 0.38, 0.35], dot: '#4ADE80' },
+    { text: '大型中央液胞（儲水膨壓）', pos: [-0.05, 1.52, -0.15], target: [-0.12, 0.48, 0.05], dot: '#38BDF8' },
+    { text: '細胞膜（高張時質壁分離）', pos: [-1.18, 1.24, 0.22], target: [-0.58, 0.44, 0.3], dot: '#FACC15' },
+    { text: '葉綠體（光合作用）', pos: [1.05, 0.78, 0.58], target: [0.35, 0.42, 0.28], dot: '#A3E635' },
+    { text: '粒線體（呼吸作用）', pos: [-1.02, 0.72, 0.56], target: [-0.28, 0.52, 0.22], dot: '#FB7185' }
   ].map((l) => {
-    const sp = createLabelSprite(l.text, { dotColor: l.dot });
-    sp.position.set(l.pos[0], l.pos[1], l.pos[2]);
-    stage.overlayGroup.add(sp);
-    return sp;
+    const c = createCallout(l.text, l.pos, l.target, { dotColor: l.dot, darkBg: true });
+    stage.overlayGroup.add(c);
+    return c;
   });
 
   const animalLabels = [
-    { text: '動物細胞膜（無細胞壁保護）', pos: [-1.1, 1.45, 0.35], dot: '#F59E0B' },
-    { text: '細胞核（遺傳中樞）', pos: [0.1, 1.62, 0.2], dot: '#A855F7' },
-    { text: '粒線體（能量工廠）', pos: [1.05, 0.65, 0.45], dot: '#EF4444' }
+    { text: '動物細胞膜（無細胞壁保護）', pos: [-1.15, 1.38, 0.28], target: [-0.62, 0.58, 0.3], dot: '#FACC15' },
+    { text: '細胞核（遺傳中樞）', pos: [0.08, 1.58, 0.05], target: [0.0, 0.72, 0.05], dot: '#C084FC' },
+    { text: '粒線體（能量工廠）', pos: [1.12, 0.82, 0.45], target: [0.42, 0.52, 0.28], dot: '#FB7185' }
   ].map((l) => {
-    const sp = createLabelSprite(l.text, { dotColor: l.dot });
-    sp.position.set(l.pos[0], l.pos[1], l.pos[2]);
-    sp.visible = false;
-    stage.overlayGroup.add(sp);
-    return sp;
+    const c = createCallout(l.text, l.pos, l.target, { dotColor: l.dot, darkBg: true });
+    c.visible = false;
+    stage.overlayGroup.add(c);
+    return c;
   });
+
+  state.showLabels = true;
 
   function syncCell() {
     const isPlant = state.cellType === 'plant';
     stage.loadGLB(
       isPlant ? 'assets/models/NAT-BIO-015.glb' : 'assets/models/NAT-BIO-001.glb',
       isPlant ? 'NAT-BIO-015 植物細胞 GLB' : 'NAT-BIO-001 動物細胞 GLB',
-      1.62
+      1.82
     );
-    plantLabels.forEach((s) => { s.visible = isPlant; });
-    animalLabels.forEach((s) => { s.visible = !isPlant; });
+    plantLabels.forEach((s) => { s.visible = state.showLabels && isPlant; });
+    animalLabels.forEach((s) => { s.visible = state.showLabels && !isPlant; });
 
     const solText = {
       hypo: isPlant
@@ -555,6 +620,12 @@ function mountCellModel(containerEl, meta) {
     { key: 'hyper', label: '🧂 濃鹽水 (高張)' }
   ], state.solution, (k) => { state.solution = k; syncCell(); });
 
+  const gLbl = addToolbarGroup(stage.toolbar, '標牌：');
+  makeToggleButtons(gLbl, [
+    { key: 'on', label: '🏷 顯示指示線' },
+    { key: 'off', label: '隱藏標牌' }
+  ], 'on', (k) => { state.showLabels = k === 'on'; syncCell(); });
+
   syncCell();
 
   stage.start((dt, t) => {
@@ -564,7 +635,6 @@ function mountCellModel(containerEl, meta) {
     if (state.solution === 'hyper') targetScale = isPlant ? 0.90 : 0.78;
     curScale += (targetScale - curScale) * Math.min(1, dt * 5);
     stage.modelAnchor.scale.setScalar(curScale);
-    stage.modelAnchor.rotation.y += dt * 0.25;
 
     for (const p of waterParticles) {
       let r = 1.35;
@@ -644,10 +714,8 @@ function mountHeartModel(containerEl, meta) {
     blueOrbs.push({ mesh: b, offset: i / 8 });
   }
 
-  const lblAorta = createLabelSprite('主動脈・左心室（體循環・充氧血）', { dotColor: '#EF4444' });
-  lblAorta.position.set(1.25, 1.62, 0.2);
-  const lblPulm = createLabelSprite('肺動脈・右心室（肺循環・缺氧血）', { dotColor: '#3B82F6' });
-  lblPulm.position.set(-1.25, 1.52, 0.2);
+  const lblAorta = createCallout('主動脈・左心室（體循環・充氧血）', [1.22, 1.66, 0.25], [0.22, 1.12, 0.22], { dotColor: '#F87171', darkBg: true });
+  const lblPulm = createCallout('肺動脈・右心室（肺循環・缺氧血）', [-1.22, 1.56, 0.25], [-0.24, 1.02, 0.22], { dotColor: '#60A5FA', darkBg: true });
   stage.overlayGroup.add(lblAorta, lblPulm);
 
   function updateReadout() {
@@ -945,16 +1013,28 @@ function mountFoehnModel(containerEl, meta) {
     airParticles.push({ mesh: m, mat, offset: i / 18 });
   }
 
-  const lblWindward = createLabelSprite('迎風面：濕絕熱降溫 −0.6°C/100m（降雨）', { dotColor: '#0284C7' });
-  const lblPeak = createLabelSprite('山頂 3000m：水氣凝結成雲雨', { dotColor: '#64748B' });
-  const lblLeeward = createLabelSprite('背風面：乾絕熱增溫 +1.0°C/100m（焚風！）', { dotColor: '#EA580C' });
-  lblPeak.position.set(0, 1.92, 0);
-  stage.overlayGroup.add(lblWindward, lblPeak, lblLeeward);
+  let lblWindward = null;
+  const lblPeak = createCallout('山頂 3000m：水氣凝結成雲雨', [0, 1.92, 0], [0, 1.38, 0], { dotColor: '#334155', darkBg: false });
+  let lblLeeward = null;
+  stage.overlayGroup.add(lblPeak);
 
   function updateFoehn() {
     const isEast = state.wind === 'east';
-    lblWindward.position.set(isEast ? 1.25 : -1.25, 1.15, 0.2);
-    lblLeeward.position.set(isEast ? -1.25 : 1.25, 1.15, 0.2);
+    if (lblWindward) { stage.overlayGroup.remove(lblWindward); disposeObject3D(lblWindward); }
+    if (lblLeeward) { stage.overlayGroup.remove(lblLeeward); disposeObject3D(lblLeeward); }
+    lblWindward = createCallout(
+      '迎風面：濕絕熱降溫 −0.6°C/100m（降雨）',
+      [isEast ? 1.28 : -1.28, 1.32, 0.25],
+      [isEast ? 0.65 : -0.65, 0.68, 0.12],
+      { dotColor: '#0284C7', darkBg: false }
+    );
+    lblLeeward = createCallout(
+      '背風面：乾絕熱增溫 +1.0°C/100m（焚風！）',
+      [isEast ? -1.28 : 1.28, 1.32, 0.25],
+      [isEast ? -0.65 : 0.65, 0.68, 0.12],
+      { dotColor: '#EA580C', darkBg: false }
+    );
+    stage.overlayGroup.add(lblWindward, lblLeeward);
     lblWindward.visible = state.showLabels;
     lblPeak.visible = state.showLabels;
     lblLeeward.visible = state.showLabels;
@@ -1022,10 +1102,8 @@ function mountGeologyModel(containerEl, meta) {
   magmaLight.position.set(0, 0.9, 0.8);
   stage.overlayGroup.add(magmaLight);
 
-  const lblOld = createLabelSprite('底層沉積岩（最早生成）', { dotColor: '#A16207' });
-  lblOld.position.set(-1.15, 0.45, 0.4);
-  const lblCut = createLabelSprite('火成岩脈切穿（最新事件！）', { dotColor: '#EF4444' });
-  lblCut.position.set(1.1, 1.48, 0.35);
+  const lblOld = createCallout('底層沉積岩（最早生成）', [-1.18, 0.62, 0.45], [-0.45, 0.26, 0.25], { dotColor: '#F59E0B', darkBg: true });
+  const lblCut = createCallout('火成岩脈切穿（最新事件！）', [1.15, 1.52, 0.35], [0.18, 0.85, 0.22], { dotColor: '#FB7185', darkBg: true });
   stage.overlayGroup.add(lblOld, lblCut);
 
   function applyStage(idx) {
