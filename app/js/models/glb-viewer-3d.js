@@ -211,13 +211,19 @@ export function createProjectedCalloutLayer(canvasBox, camera, anchorGroup, opts
   }
 
   /**
-   * 掃描真實 GLB 網格頂點，將每個標註點精準焊接到該 (x, z) 處「最高的可見頂面頂點」
-   * （完全不受面朝向 FrontSide/BackSide 或中空外殼影響，任意角度旋轉零視差偏移）
+   * 掃描真實 GLB 網格頂點，自動區分：
+   * - 平放／俯視型模型（細胞、地形、電路等）：焊接到該 (x, z) 處最高的可見頂面頂點。
+   * - 直立正面型模型（如心臟）：焊接到最接近目標 3D 座標的表面頂點，不會誤吸到頂部上緣。
    */
   function snapToMesh(meshRoot) {
     if (!meshRoot || items.length === 0) return;
     meshRoot.updateMatrixWorld(true);
     if (activeAnchor) activeAnchor.updateMatrixWorld(true);
+
+    const box = new THREE.Box3().setFromObject(meshRoot);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const isVertical = size.y > Math.max(size.x, size.z) * 0.85;
 
     const targetsWorld = items.map((it) => {
       const p = it.rawPos.clone();
@@ -235,31 +241,39 @@ export function createProjectedCalloutLayer(canvasBox, camera, anchorGroup, opts
       const pos = obj.geometry.attributes.position;
       const mat = obj.matrixWorld;
       const count = pos.count;
-      // 高面數網格抽樣加速（約 3~5 萬點即可達到毫米級精度）
       const step = Math.max(1, Math.floor(count / 45000));
       for (let i = 0; i < count; i += step) {
         v.fromBufferAttribute(pos, i).applyMatrix4(mat);
         for (let j = 0; j < targetsWorld.length; j++) {
           const t = targetsWorld[j];
           const dx = v.x - t.x;
+          const dy = v.y - t.y;
           const dz = v.z - t.z;
-          const dSqXZ = dx * dx + dz * dz;
-          if (dSqXZ <= radiusSq && v.y > bestTop[j].y) {
-            bestTop[j].y = v.y;
-            bestTop[j].pt = v.clone();
-          }
-          if (dSqXZ < bestNear[j].dSq) {
-            bestNear[j].dSq = dSqXZ;
-            bestNear[j].pt = v.clone();
+          if (isVertical) {
+            const dSq3 = dx * dx + dy * dy + dz * dz;
+            if (dSq3 < bestNear[j].dSq) {
+              bestNear[j].dSq = dSq3;
+              bestNear[j].pt = v.clone();
+            }
+          } else {
+            const dSqXZ = dx * dx + dz * dz;
+            if (dSqXZ <= radiusSq && v.y > bestTop[j].y) {
+              bestTop[j].y = v.y;
+              bestTop[j].pt = v.clone();
+            }
+            if (dSqXZ < bestNear[j].dSq) {
+              bestNear[j].dSq = dSqXZ;
+              bestNear[j].pt = v.clone();
+            }
           }
         }
       }
     });
 
     for (let j = 0; j < items.length; j++) {
-      const chosen = bestTop[j].pt || bestNear[j].pt;
+      const chosen = isVertical ? bestNear[j].pt : (bestTop[j].pt || bestNear[j].pt);
       if (chosen) {
-        chosen.y += 0.008;
+        if (!isVertical) chosen.y += 0.008;
         if (activeAnchor) activeAnchor.worldToLocal(chosen);
         items[j].localPos.copy(chosen);
       } else {

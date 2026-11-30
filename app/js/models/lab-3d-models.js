@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import JuniorGLBViewer, { createProjectedCalloutLayer, MODEL_ANNOTATIONS } from './glb-viewer-3d.js?v=20261130d';
+import JuniorGLBViewer, { createProjectedCalloutLayer, MODEL_ANNOTATIONS } from './glb-viewer-3d.js?v=20261130e';
 
 /**
  * 國中知識群島 — 7 大互動參數 3D GLB 實驗台 + 全科 82 單元 GLB 檢視器
