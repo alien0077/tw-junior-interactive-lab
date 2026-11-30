@@ -86,11 +86,11 @@ export const MODEL_ANNOTATIONS = {
     { label: '纖維素細胞壁', target: [0.60, 0.55, 0.36], color: '#22C55E' }
   ],
   'NAT-BIO-001': [
-    { label: '細胞核（遺傳中樞）', target: [-0.12, 0.90, -0.16], color: '#F472B6' },
-    { label: '內質網', target: [-0.26, 0.90, 0.12], color: '#38BDF8' },
-    { label: '粒線體（能量工廠）', target: [-0.46, 0.90, 0.34], color: '#FB923C' },
-    { label: '高基氏體', target: [0.36, 0.90, 0.22], color: '#E879F9' },
-    { label: '細胞膜（無細胞壁）', target: [0.64, 0.90, 0.28], color: '#FACC15' }
+    { label: '細胞核（遺傳中樞）', target: [-0.14, 0.90, -0.14], color: '#F472B6' },
+    { label: '內質網', target: [-0.16, 0.90, 0.14], color: '#38BDF8' },
+    { label: '粒線體（能量工廠）', target: [-0.46, 0.90, 0.30], color: '#FB923C' },
+    { label: '高基氏體', target: [0.38, 0.90, -0.02], color: '#E879F9' },
+    { label: '細胞膜（無細胞壁）', target: [0.68, 0.90, 0.14], color: '#FACC15' }
   ],
   'NAT-BIO-002': [
     { label: '磷脂質雙層細胞膜', target: [0.0, 0.85, 0.10], color: '#FACC15' },
@@ -211,43 +211,59 @@ export function createProjectedCalloutLayer(canvasBox, camera, anchorGroup, opts
   }
 
   /**
-   * 將所有標註點以向下 Raycast 貼合至已載入之 GLB 網格實際表面（徹底消除旋轉視差）
+   * 掃描真實 GLB 網格頂點，將每個標註點精準焊接到該 (x, z) 處「最高的可見頂面頂點」
+   * （完全不受面朝向 FrontSide/BackSide 或中空外殼影響，任意角度旋轉零視差偏移）
    */
   function snapToMesh(meshRoot) {
     if (!meshRoot || items.length === 0) return;
     meshRoot.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(meshRoot);
-    const topY = box.max.y + 1.5;
-    const center = new THREE.Vector3();
-    box.getCenter(center);
+    if (activeAnchor) activeAnchor.updateMatrixWorld(true);
 
-    for (const it of items) {
-      // 從正上方往下射線偵測真實模型頂面
-      const originWorld = new THREE.Vector3(it.rawPos.x, topY, it.rawPos.z);
-      if (activeAnchor) {
-        activeAnchor.updateMatrixWorld(true);
-        originWorld.copy(it.rawPos).setY(topY);
-        activeAnchor.localToWorld(originWorld);
+    const targetsWorld = items.map((it) => {
+      const p = it.rawPos.clone();
+      if (activeAnchor) activeAnchor.localToWorld(p);
+      return p;
+    });
+
+    const radiusSq = 0.08 * 0.08;
+    const bestTop = items.map(() => ({ y: -Infinity, pt: null }));
+    const bestNear = items.map(() => ({ dSq: Infinity, pt: null }));
+    const v = new THREE.Vector3();
+
+    meshRoot.traverse((obj) => {
+      if (!obj.isMesh || !obj.geometry || !obj.geometry.attributes || !obj.geometry.attributes.position) return;
+      const pos = obj.geometry.attributes.position;
+      const mat = obj.matrixWorld;
+      const count = pos.count;
+      // 高面數網格抽樣加速（約 3~5 萬點即可達到毫米級精度）
+      const step = Math.max(1, Math.floor(count / 45000));
+      for (let i = 0; i < count; i += step) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(mat);
+        for (let j = 0; j < targetsWorld.length; j++) {
+          const t = targetsWorld[j];
+          const dx = v.x - t.x;
+          const dz = v.z - t.z;
+          const dSqXZ = dx * dx + dz * dz;
+          if (dSqXZ <= radiusSq && v.y > bestTop[j].y) {
+            bestTop[j].y = v.y;
+            bestTop[j].pt = v.clone();
+          }
+          if (dSqXZ < bestNear[j].dSq) {
+            bestNear[j].dSq = dSqXZ;
+            bestNear[j].pt = v.clone();
+          }
+        }
       }
-      raycaster.set(originWorld, downDir);
-      let hits = raycaster.intersectObject(meshRoot, true);
+    });
 
-      // 若該 (x,z) 略超出外緣，改從該點朝模型中心方向射線貼合外殼表面
-      if (!hits.length) {
-        const start = it.rawPos.clone();
-        if (activeAnchor) activeAnchor.localToWorld(start);
-        const dirToCenter = center.clone().sub(start).normalize();
-        raycaster.set(start.clone().sub(dirToCenter.clone().multiplyScalar(1.2)), dirToCenter);
-        hits = raycaster.intersectObject(meshRoot, true);
-      }
-
-      if (hits.length > 0) {
-        const pt = hits[0].point.clone();
-        pt.y += 0.012;
-        if (activeAnchor) activeAnchor.worldToLocal(pt);
-        it.localPos.copy(pt);
+    for (let j = 0; j < items.length; j++) {
+      const chosen = bestTop[j].pt || bestNear[j].pt;
+      if (chosen) {
+        chosen.y += 0.008;
+        if (activeAnchor) activeAnchor.worldToLocal(chosen);
+        items[j].localPos.copy(chosen);
       } else {
-        it.localPos.copy(it.rawPos);
+        items[j].localPos.copy(items[j].rawPos);
       }
     }
     update();
