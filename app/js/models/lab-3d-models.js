@@ -830,18 +830,25 @@ function mountHeartModel(containerEl, meta) {
 function mountLensModel(containerEl, meta) {
   const stage = createInteractiveGLBStage(containerEl, meta, {
     bgColor: 0x161D26,
-    cameraPos: [0.3, 1.9, 4.1],
-    target: [0, 0.85, 0]
+    cameraPos: [0.15, 1.25, 3.25],
+    target: [0, 0.55, 0]
   });
   if (stage.failed) return stage.cleanup;
 
-  stage.loadGLB('assets/models/NAT-PHY-013.glb', 'NAT-PHY-013 透鏡成像 GLB', 1.55);
+  stage.loadGLB('assets/models/NAT-PHY-013.glb', 'NAT-PHY-013 透鏡成像 GLB', 1.65);
+  // 將光具座 GLB 旋轉 90° 使軌道與光軸同沿 X 軸左右對齊
+  stage.modelAnchor.rotation.y = Math.PI / 2;
 
-  const f = 1.0;
-  const state = { u: 2.4 };
+  const f = 0.85;
+  const state = { u: 2.0 };
+  const y0 = 0.56;
+  const z0 = 0.0;
 
-  // 動態主軸與兩條特殊折射光線
-  const axisGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-2.8, 0.85, 0.65), new THREE.Vector3(2.8, 0.85, 0.65)]);
+  // 貼合透鏡中心的主光軸與兩條特殊折射光線
+  const axisGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-2.3, y0, z0),
+    new THREE.Vector3(2.3, y0, z0)
+  ]);
   const axisLine = new THREE.Line(axisGeo, new THREE.LineBasicMaterial({ color: 0x94A3B8 }));
   stage.overlayGroup.add(axisLine);
 
@@ -849,75 +856,85 @@ function mountLensModel(containerEl, meta) {
   const ray2 = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x38BDF8 }));
   stage.overlayGroup.add(ray1, ray2);
 
+  // 焦點標記 F, F'
+  const fDotGeo = new THREE.SphereGeometry(0.036, 10, 10);
+  const fDotMat = new THREE.MeshBasicMaterial({ color: 0xFDE047 });
+  for (const fx of [-f, f]) {
+    const fd = new THREE.Mesh(fDotGeo, fDotMat);
+    fd.position.set(fx, y0, z0);
+    stage.overlayGroup.add(fd);
+  }
+
   const objArrow = new THREE.Mesh(
-    new THREE.ConeGeometry(0.07, 0.45, 12),
-    new THREE.MeshStandardMaterial({ color: 0xF97316, emissive: 0xEA580C, emissiveIntensity: 0.6 })
+    new THREE.ConeGeometry(0.055, 0.36, 12),
+    new THREE.MeshStandardMaterial({ color: 0xF97316, emissive: 0xEA580C, emissiveIntensity: 0.65 })
   );
   const imgArrow = new THREE.Mesh(
-    new THREE.ConeGeometry(0.07, 0.45, 12),
-    new THREE.MeshStandardMaterial({ color: 0x34D399, emissive: 0x10B981, emissiveIntensity: 0.6, transparent: true, opacity: 0.9 })
+    new THREE.ConeGeometry(0.055, 0.36, 12),
+    new THREE.MeshStandardMaterial({ color: 0x34D399, emissive: 0x10B981, emissiveIntensity: 0.65, transparent: true, opacity: 0.9 })
   );
   stage.overlayGroup.add(objArrow, imgArrow);
 
-  const lblObj = createLabelSprite('物體位置 u', { dotColor: '#F97316' });
-  const lblImg = createLabelSprite('成像位置 v', { dotColor: '#10B981' });
+  const lblObj = createLabelSprite('物體 u', { dotColor: '#F97316' });
+  const lblImg = createLabelSprite('成像 v', { dotColor: '#10B981' });
   stage.overlayGroup.add(lblObj, lblImg);
 
   function updateOptics() {
     const u = state.u;
-    const hObj = 0.45;
-    const z = 0.65;
-    const y0 = 0.85;
-    const objX = -Math.min(2.6, u * 0.85);
-    objArrow.position.set(objX, y0 + hObj / 2, z);
-    lblObj.position.set(objX, y0 + hObj + 0.25, z);
+    const hObj = 0.36;
+    const objX = -Math.min(2.15, u * f * 0.88);
+    const uWorld = Math.abs(objX);
+    objArrow.position.set(objX, y0 + hObj / 2, z0);
+    lblObj.position.set(objX, y0 + hObj + 0.22, z0);
 
     let summary = '';
-    if (Math.abs(u - f) < 0.08) {
+    if (Math.abs(uWorld - f) < 0.06) {
       imgArrow.visible = false;
       lblImg.visible = false;
+      const slope = -hObj / f;
       ray1.geometry.setFromPoints([
-        new THREE.Vector3(objX, y0 + hObj, z),
-        new THREE.Vector3(0, y0 + hObj, z),
-        new THREE.Vector3(2.4, y0 - hObj * 1.4, z)
+        new THREE.Vector3(objX, y0 + hObj, z0),
+        new THREE.Vector3(0, y0 + hObj, z0),
+        new THREE.Vector3(2.1, y0 + hObj + slope * 2.1, z0)
       ]);
       ray2.geometry.setFromPoints([
-        new THREE.Vector3(objX, y0 + hObj, z),
-        new THREE.Vector3(2.4, y0 - hObj * 1.4, z)
+        new THREE.Vector3(objX, y0 + hObj, z0),
+        new THREE.Vector3(2.1, y0 + slope * 2.1, z0)
       ]);
       summary = 'u = f（焦點上）：折射光線平行射出，<strong>無法成像</strong>（手電筒／探照燈原理）。';
     } else {
-      const v = (u * f) / (u - f);
-      const m = -v / u;
-      const imgX = Math.max(-2.6, Math.min(2.6, v * 0.85));
-      const hImg = Math.max(-1.0, Math.min(1.0, hObj * m));
+      const vWorld = (uWorld * f) / (uWorld - f);
+      const m = -vWorld / uWorld;
+      const imgX = Math.max(-2.15, Math.min(2.15, vWorld));
+      const hImg = Math.max(-0.78, Math.min(0.78, hObj * m));
       imgArrow.visible = true;
       lblImg.visible = true;
-      imgArrow.scale.set(1, Math.min(2.2, Math.abs(m)), 1);
+      imgArrow.scale.set(1, Math.min(2.0, Math.abs(m)), 1);
       imgArrow.rotation.z = m < 0 ? Math.PI : 0;
-      imgArrow.position.set(imgX, y0 + hImg / 2, z);
-      imgArrow.material.opacity = v < 0 ? 0.52 : 0.92;
-      lblImg.position.set(imgX, y0 + hImg + (m < 0 ? -0.25 : 0.25), z);
+      imgArrow.position.set(imgX, y0 + hImg / 2, z0);
+      imgArrow.material.opacity = vWorld < 0 ? 0.55 : 0.92;
+      lblImg.position.set(imgX, y0 + hImg + (m < 0 ? -0.22 : 0.22), z0);
 
       ray1.geometry.setFromPoints([
-        new THREE.Vector3(objX, y0 + hObj, z),
-        new THREE.Vector3(0, y0 + hObj, z),
-        new THREE.Vector3(imgX, y0 + hImg, z)
+        new THREE.Vector3(objX, y0 + hObj, z0),
+        new THREE.Vector3(0, y0 + hObj, z0),
+        new THREE.Vector3(imgX, y0 + hImg, z0)
       ]);
       ray2.geometry.setFromPoints([
-        new THREE.Vector3(objX, y0 + hObj, z),
-        new THREE.Vector3(0, y0, z),
-        new THREE.Vector3(imgX, y0 + hImg, z)
+        new THREE.Vector3(objX, y0 + hObj, z0),
+        new THREE.Vector3(0, y0, z0),
+        new THREE.Vector3(imgX, y0 + hImg, z0)
       ]);
 
-      if (u > 2 * f) summary = `u > 2f（物距 ${u.toFixed(1)}f）：像距 v = ${v.toFixed(2)}f，成<strong>倒立縮小實像</strong>（照相機／眼睛原理）。`;
-      else if (Math.abs(u - 2 * f) < 0.12) summary = `u = 2f：像距 v = 2.0f，成<strong>倒立等大實像</strong>（影印機等比例複印）。`;
-      else if (u > f) summary = `f < u < 2f（物距 ${u.toFixed(1)}f）：像距 v = ${v.toFixed(2)}f，成<strong>倒立放大實像</strong>（投影機原理）。`;
-      else summary = `u < f（物距 ${u.toFixed(1)}f）：成<strong>正立放大虛像</strong>（放大鏡原理，虛像與物體同側）。`;
+      const vRatio = vWorld / f;
+      if (uWorld > 2 * f + 0.05) summary = `u > 2f（物距 ${(uWorld / f).toFixed(1)}f）：像距 v = ${vRatio.toFixed(2)}f，成<strong>倒立縮小實像</strong>（照相機／眼睛原理）。`;
+      else if (Math.abs(uWorld - 2 * f) <= 0.12) summary = `u = 2f：像距 v = 2.0f，成<strong>倒立等大實像</strong>（影印機等比例複印）。`;
+      else if (uWorld > f) summary = `f < u < 2f（物距 ${(uWorld / f).toFixed(1)}f）：像距 v = ${vRatio.toFixed(2)}f，成<strong>倒立放大實像</strong>（投影機原理）。`;
+      else summary = `u < f（物距 ${(uWorld / f).toFixed(1)}f）：成<strong>正立放大虛像</strong>（放大鏡原理，虛像與物體同側）。`;
     }
 
     stage.readout.innerHTML =
-      `<strong>🔍 NAT-PHY-013 透鏡光學 GLB｜物距 u = ${u.toFixed(1)}f</strong>` +
+      `<strong>🔍 NAT-PHY-013 透鏡光具座 GLB（光軸已對齊）｜物距 u = ${(uWorld / f).toFixed(1)}f</strong>` +
       `<p style="margin:6px 0 0;">${summary}</p>`;
   }
 
@@ -956,32 +973,60 @@ function mountLensModel(containerEl, meta) {
 function mountCircuitModel(containerEl, meta) {
   const stage = createInteractiveGLBStage(containerEl, meta, {
     bgColor: 0x1A222C,
-    cameraPos: [2.4, 1.9, 2.6],
-    target: [0, 0.72, 0]
+    cameraPos: [1.65, 1.35, 1.85],
+    target: [0, 0.28, 0]
   });
   if (stage.failed) return stage.cleanup;
 
   const state = { mode: 'series', closed: true, voltage: 6 };
   stage.loadGLB('assets/models/NAT-PHY-016.glb', 'NAT-PHY-016 串並聯電路 GLB', 1.65);
 
-  // 環繞電路的電子能量流粒子
-  const loopCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-1.15, 0.45, 0.85),
-    new THREE.Vector3(1.15, 0.45, 0.85),
-    new THREE.Vector3(1.15, 0.45, -0.85),
-    new THREE.Vector3(-1.15, 0.45, -0.85)
+  // 緊貼電路實驗板紅導線的立體電流箭頭路徑（串聯單迴路 vs 並聯雙支路分流）
+  const mainLoop = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.42, 0.16, 0.36),   // 電池盒正極
+    new THREE.Vector3(-0.32, 0.16, 0.36),  // 經前端導線至開關
+    new THREE.Vector3(-0.56, 0.18, 0.02),  // 左側支點
+    new THREE.Vector3(-0.46, 0.22, -0.34), // 經後排燈泡座
+    new THREE.Vector3(0.32, 0.22, -0.34),  // 燈泡串接
+    new THREE.Vector3(0.56, 0.18, 0.04)    // 回到電池負極
   ], true);
-  const electronGeo = new THREE.SphereGeometry(0.05, 10, 10);
-  const electronMat = new THREE.MeshStandardMaterial({ color: 0x38BDF8, emissive: 0x0EA5E9, emissiveIntensity: 0.9 });
+
+  const branchLoop = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.46, 0.20, 0.04),
+    new THREE.Vector3(-0.08, 0.20, 0.04),
+    new THREE.Vector3(0.36, 0.20, 0.04),
+    new THREE.Vector3(0.36, 0.22, -0.26),
+    new THREE.Vector3(-0.46, 0.22, -0.26)
+  ], true);
+
+  const mainTube = new THREE.Mesh(
+    new THREE.TubeGeometry(mainLoop, 64, 0.012, 8, true),
+    new THREE.MeshBasicMaterial({ color: 0x38BDF8, transparent: true, opacity: 0.55 })
+  );
+  const branchTube = new THREE.Mesh(
+    new THREE.TubeGeometry(branchLoop, 48, 0.011, 8, true),
+    new THREE.MeshBasicMaterial({ color: 0xFBBF24, transparent: true, opacity: 0.65 })
+  );
+  stage.overlayGroup.add(mainTube, branchTube);
+
+  const arrowGeo = new THREE.ConeGeometry(0.032, 0.095, 10);
+  const electronMat = new THREE.MeshStandardMaterial({ color: 0x38BDF8, emissive: 0x0EA5E9, emissiveIntensity: 0.85 });
+  const branchMat = new THREE.MeshStandardMaterial({ color: 0xFDE047, emissive: 0xD97706, emissiveIntensity: 0.85 });
   const electrons = [];
-  for (let i = 0; i < 16; i++) {
-    const m = new THREE.Mesh(electronGeo, electronMat);
+  const branchElectrons = [];
+  for (let i = 0; i < 12; i++) {
+    const m = new THREE.Mesh(arrowGeo, electronMat);
     stage.overlayGroup.add(m);
-    electrons.push({ mesh: m, offset: i / 16 });
+    electrons.push({ mesh: m, offset: i / 12 });
+  }
+  for (let i = 0; i < 6; i++) {
+    const bm = new THREE.Mesh(arrowGeo, branchMat);
+    stage.overlayGroup.add(bm);
+    branchElectrons.push({ mesh: bm, offset: i / 6 });
   }
 
   const bulbGlow = new THREE.PointLight(0xFDE047, 0, 5);
-  bulbGlow.position.set(0, 1.45, 0);
+  bulbGlow.position.set(-0.05, 0.85, -0.22);
   stage.overlayGroup.add(bulbGlow);
 
   function updateCircuit() {
@@ -990,7 +1035,16 @@ function mountCircuitModel(containerEl, meta) {
     const I = state.closed ? state.voltage / req : 0;
     const P = state.closed ? state.voltage * I : 0;
     bulbGlow.intensity = state.closed ? Math.min(4.5, P * 0.14) : 0;
+    mainTube.visible = state.closed;
+    branchTube.visible = state.closed && state.mode === 'parallel';
     electrons.forEach((e) => { e.mesh.visible = state.closed; });
+    branchElectrons.forEach((e) => { e.mesh.visible = state.closed && state.mode === 'parallel'; });
+
+    stage.callouts.setAnnotations([
+      { label: '電池電源 (' + state.voltage + 'V)', target: [0.38, 0.22, 0.34], color: '#FBBF24', side: 'right', ySlot: 0.62 },
+      { label: '燈泡負載（電能→光熱）', target: [-0.08, 0.32, -0.28], color: '#FDE047', side: 'left', ySlot: 0.22 },
+      { label: state.mode === 'parallel' ? '並聯分流支路' : '串聯單一迴路', target: [-0.46, 0.18, 0.12], color: '#38BDF8', side: 'left', ySlot: 0.62 }
+    ]);
 
     stage.readout.innerHTML =
       `<strong>⚡ NAT-PHY-016 電路實體 GLB｜${state.mode === 'series' ? '串聯 (R總 = 6Ω)' : '並聯 (R總 = 1.5Ω)'}｜開關：${state.closed ? '閉合通電' : '斷路'}</strong>` +
@@ -1020,12 +1074,29 @@ function mountCircuitModel(containerEl, meta) {
   updateCircuit();
 
   let flow = 0;
+  const upV = new THREE.Vector3(0, 1, 0);
+  const tanV = new THREE.Vector3();
+  const qTmp = new THREE.Quaternion();
   stage.start((dt) => {
     if (!state.closed) return;
-    const speed = (state.mode === 'parallel' ? 0.55 : 0.22) * (state.voltage / 6);
-    flow = (flow + dt * speed) % 1;
+    const safeDt = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.1) : 0.016;
+    const speed = (state.mode === 'parallel' ? 0.45 : 0.20) * (state.voltage / 6);
+    flow = (flow + safeDt * speed) % 1;
     for (const e of electrons) {
-      e.mesh.position.copy(loopCurve.getPointAt((flow + e.offset) % 1));
+      const u = Math.min(0.998, Math.max(0.002, ((flow + e.offset) % 1 + 1) % 1));
+      e.mesh.position.copy(mainLoop.getPointAt(u));
+      tanV.copy(mainLoop.getTangentAt(u)).normalize();
+      qTmp.setFromUnitVectors(upV, tanV);
+      e.mesh.quaternion.copy(qTmp);
+    }
+    if (state.mode === 'parallel') {
+      for (const b of branchElectrons) {
+        const u = Math.min(0.998, Math.max(0.002, ((flow * 1.1 + b.offset) % 1 + 1) % 1));
+        b.mesh.position.copy(branchLoop.getPointAt(u));
+        tanV.copy(branchLoop.getTangentAt(u)).normalize();
+        qTmp.setFromUnitVectors(upV, tanV);
+        b.mesh.quaternion.copy(qTmp);
+      }
     }
   });
 
@@ -1038,8 +1109,8 @@ function mountCircuitModel(containerEl, meta) {
 function mountFoehnModel(containerEl, meta) {
   const stage = createInteractiveGLBStage(containerEl, meta, {
     bgColor: 0xECE7DA,
-    cameraPos: [2.5, 1.85, 2.75],
-    target: [0, 0.72, 0]
+    cameraPos: [1.55, 1.15, 1.85],
+    target: [0, 0.26, 0]
   });
   if (stage.failed) return stage.cleanup;
 
@@ -1047,36 +1118,38 @@ function mountFoehnModel(containerEl, meta) {
 
   const state = { wind: 'east', showLabels: true };
 
+  // 緊貼台灣中央山脈 GLB 實際山脊高度（y: 0.14 → 0.56 → 0.14）
   const windCurveEast = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(1.5, 0.35, 0.15),
-    new THREE.Vector3(0.75, 1.15, 0.1),
-    new THREE.Vector3(0.0, 1.68, 0.0),
-    new THREE.Vector3(-0.75, 1.15, -0.05),
-    new THREE.Vector3(-1.5, 0.35, -0.1)
+    new THREE.Vector3(0.86, 0.14, 0.12),
+    new THREE.Vector3(0.42, 0.38, 0.08),
+    new THREE.Vector3(0.02, 0.56, 0.0),
+    new THREE.Vector3(-0.40, 0.36, -0.05),
+    new THREE.Vector3(-0.86, 0.14, -0.10)
   ]);
   const windCurveWest = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-1.5, 0.35, -0.1),
-    new THREE.Vector3(-0.75, 1.15, -0.05),
-    new THREE.Vector3(0.0, 1.68, 0.0),
-    new THREE.Vector3(0.75, 1.15, 0.1),
-    new THREE.Vector3(1.5, 0.35, 0.15)
+    new THREE.Vector3(-0.86, 0.14, -0.10),
+    new THREE.Vector3(-0.40, 0.36, -0.05),
+    new THREE.Vector3(0.02, 0.56, 0.0),
+    new THREE.Vector3(0.42, 0.38, 0.08),
+    new THREE.Vector3(0.86, 0.14, 0.12)
   ]);
 
-  const airGeo = new THREE.SphereGeometry(0.052, 10, 10);
+  // 立體氣流方向箭頭（迎風藍→山頂凝結→背風乾熱橘紅）
+  const airGeo = new THREE.ConeGeometry(0.036, 0.11, 10);
   const airParticles = [];
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < 12; i++) {
     const mat = new THREE.MeshStandardMaterial({ color: 0x38BDF8, emissive: 0x0284C7, emissiveIntensity: 0.45 });
     const m = new THREE.Mesh(airGeo, mat);
     stage.overlayGroup.add(m);
-    airParticles.push({ mesh: m, mat, offset: i / 18 });
+    airParticles.push({ mesh: m, mat, offset: i / 12 });
   }
 
   function updateFoehn() {
     const isEast = state.wind === 'east';
     stage.callouts.setAnnotations([
-      { label: '山頂 3000m 凝結降雨', target: [0, 0.92, 0], color: '#334155', side: 'right', ySlot: 0.14 },
-      { label: '迎風面 −0.6°C/100m', target: [isEast ? 0.52 : -0.52, 0.45, 0.15], color: '#0284C7', side: isEast ? 'right' : 'left', ySlot: 0.46 },
-      { label: '背風面焚風 +1.0°C/100m', target: [isEast ? -0.52 : 0.52, 0.45, 0.15], color: '#EA580C', side: isEast ? 'left' : 'right', ySlot: 0.46 }
+      { label: '山頂 3000m 凝結降雨', target: [0.02, 0.42, 0], color: '#334155', side: 'left', ySlot: 0.18 },
+      { label: '迎風面 −0.6°C/100m', target: [isEast ? 0.38 : -0.38, 0.24, 0.10], color: '#0284C7', side: isEast ? 'right' : 'left', ySlot: 0.50 },
+      { label: '背風面焚風 +1.0°C/100m', target: [isEast ? -0.38 : 0.38, 0.24, -0.06], color: '#EA580C', side: isEast ? 'left' : 'right', ySlot: 0.50 }
     ]);
     stage.callouts.setVisible(state.showLabels);
 
@@ -1100,12 +1173,19 @@ function mountFoehnModel(containerEl, meta) {
   updateFoehn();
 
   let tFlow = 0;
+  const upF = new THREE.Vector3(0, 1, 0);
+  const tanF = new THREE.Vector3();
+  const qF = new THREE.Quaternion();
   stage.start((dt) => {
-    tFlow = (tFlow + dt * 0.26) % 1;
+    const safeDt = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.1) : 0.016;
+    tFlow = (tFlow + safeDt * 0.24) % 1;
     const curve = state.wind === 'east' ? windCurveEast : windCurveWest;
     for (const p of airParticles) {
-      const u = (tFlow + p.offset) % 1;
+      const u = Math.min(0.998, Math.max(0.002, ((tFlow + p.offset) % 1 + 1) % 1));
       p.mesh.position.copy(curve.getPointAt(u));
+      tanF.copy(curve.getTangentAt(u)).normalize();
+      qF.setFromUnitVectors(upF, tanF);
+      p.mesh.quaternion.copy(qF);
       if (u < 0.5) {
         p.mat.color.setHex(0x38BDF8);
         p.mat.emissive.setHex(0x0284C7);
@@ -1147,8 +1227,11 @@ function mountGeologyModel(containerEl, meta) {
     activeIdx = idx;
     const s = STAGES[idx];
     stage.loadGLB(s.glb, `地質階段 ${s.label} GLB`, 1.65);
-    const ann = [{ label: '底層沉積岩（最老）', target: [-0.36, 0.28, 0.22], color: '#FACC15', side: 'left', ySlot: 0.48 }];
-    if (idx >= 4) ann.push({ label: '火成岩脈切穿（最新）', target: [0.22, 0.72, 0.18], color: '#FB7185', side: 'right', ySlot: 0.18 });
+    const ann = [
+      { label: '地球內部構造（地殼／地函）', target: [-0.36, 0.58, 0.18], color: '#38BDF8', side: 'left', ySlot: 0.26 },
+      { label: '地層剖面（下老上新）', target: [0.28, 0.44, 0.08], color: '#FACC15', side: 'right', ySlot: 0.42 }
+    ];
+    if (idx >= 4) ann.push({ label: '火成岩脈切穿（最新）', target: [0.36, 0.66, 0.12], color: '#FB7185', side: 'right', ySlot: 0.18 });
     stage.callouts.setAnnotations(ann);
     magmaLight.intensity = s.glow * 3.2;
     stage.readout.innerHTML =
@@ -1204,17 +1287,17 @@ function mountAstronomyModel(containerEl, meta) {
     last: { angle: Math.PI * 1.5, spring: false, note: '廿二下弦（日地月呈 90°）：引力互相抵銷 → <strong>小潮</strong>（潮差最小）。' }
   };
 
-  // 潮汐引力環與方向標示
+  // 貼合地球儀座的潮汐引力橢圓環與直射太陽光指標
   const tideRing = new THREE.Mesh(
-    new THREE.TorusGeometry(1.18, 0.025, 12, 64),
+    new THREE.TorusGeometry(0.46, 0.016, 10, 48),
     new THREE.MeshStandardMaterial({ color: 0x38BDF8, emissive: 0x0284C7, emissiveIntensity: 0.75, transparent: true, opacity: 0.85 })
   );
   tideRing.rotation.x = Math.PI / 2;
-  tideRing.position.y = 0.78;
+  tideRing.position.set(-0.20, 0.68, 0.02);
   stage.overlayGroup.add(tideRing);
 
   const sunOrb = new THREE.Mesh(
-    new THREE.SphereGeometry(0.14, 16, 16),
+    new THREE.SphereGeometry(0.11, 16, 16),
     new THREE.MeshBasicMaterial({ color: 0xFDE047 })
   );
   stage.overlayGroup.add(sunOrb);
@@ -1222,6 +1305,11 @@ function mountAstronomyModel(containerEl, meta) {
   function updateAstro() {
     const s = SEASON_INFO[state.season];
     const m = MOON_INFO[state.moon];
+    stage.callouts.setAnnotations([
+      { label: '地球（23.5° 傾斜地軸）', target: [-0.20, 0.70, 0.05], color: '#38BDF8', side: 'left', ySlot: 0.22 },
+      { label: m.spring ? '潮汐隆起（大潮最大）' : '潮汐隆起（小潮較平）', target: [-0.20, 0.68, 0.46], color: '#60A5FA', side: 'left', ySlot: 0.56 },
+      { label: '月球公轉與滿／新月相', target: [0.34, 0.64, 0.02], color: '#FDE047', side: 'right', ySlot: 0.30 }
+    ]);
     stage.readout.innerHTML =
       `<strong>🌙 NAT-EAR-007 日地月天文 GLB｜直射緯度：${s.lat}｜${m.spring ? '🌊 大潮' : '〰 小潮'}</strong>` +
       `<p style="margin:6px 0 0;">${s.note}<br/>${m.note}</p>`;
