@@ -644,58 +644,100 @@ function mountCellModel(containerEl, meta) {
 function mountHeartModel(containerEl, meta) {
   const stage = createInteractiveGLBStage(containerEl, meta, {
     bgColor: 0x1E1B24,
-    cameraPos: [2.25, 1.65, 2.55],
-    target: [0, 0.85, 0]
+    cameraPos: [0.15, 0.95, 3.45],
+    target: [0, 0.86, 0]
   });
   if (stage.failed) return stage.cleanup;
 
   const state = { loop: 'both', rate: 'rest' };
   stage.loadGLB('assets/models/NAT-BIO-006.glb', 'NAT-BIO-006 心臟與循環系統 GLB', 1.68);
 
-  // 體循環（充氧紅）與肺循環（缺氧藍）立體循環流線粒子
+  // 體循環（左心室→主動脈弓[紅]→全身微血管換氣→上下大靜脈[藍]→右心房→右心室）
+  // 肺循環（右心室→肺動脈[藍]→肺泡微血管換氣→肺靜脈[紅]→左心房→左心室）
   const systemicGroup = new THREE.Group();
   const pulmonaryGroup = new THREE.Group();
   stage.overlayGroup.add(systemicGroup, pulmonaryGroup);
 
-  const redCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.15, 0.85, 0.2),
-    new THREE.Vector3(0.65, 1.68, 0.1),
-    new THREE.Vector3(1.45, 1.25, -0.15),
-    new THREE.Vector3(1.25, 0.25, 0.15),
-    new THREE.Vector3(0.2, 0.45, 0.25)
-  ], true);
+  // 輔助：依路徑比例建立紅↔藍漸變血管導管（體循環：前半紅後半藍；肺循環：前半藍後半紅）
+  function buildGradientVesselTube(curve, startsOxygenated) {
+    const geo = new THREE.TubeGeometry(curve, 96, 0.017, 8, false);
+    const pos = geo.attributes.position;
+    const colors = [];
+    const colRed = new THREE.Color(0xF43F5E);
+    const colBlue = new THREE.Color(0x3B82F6);
+    const tmp = new THREE.Color();
+    const ringVerts = 9; // radialSegments + 1
+    const totalRings = Math.floor(pos.count / ringVerts);
+    for (let i = 0; i < pos.count; i++) {
+      const ring = Math.floor(i / ringVerts);
+      const u = ring / Math.max(1, totalRings - 1);
+      // 氣體交換區在 u = 0.46..0.58（微血管區）與 u = 0.92..1.0（回心室交界）
+      let redWeight;
+      if (startsOxygenated) {
+        redWeight = u < 0.46 ? 1 : (u < 0.58 ? 1 - (u - 0.46) / 0.12 : 0);
+      } else {
+        redWeight = u < 0.46 ? 0 : (u < 0.58 ? (u - 0.46) / 0.12 : 1);
+      }
+      tmp.copy(colBlue).lerp(colRed, redWeight);
+      colors.push(tmp.r, tmp.g, tmp.b);
+    }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    return new THREE.Mesh(
+      geo,
+      new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.72 })
+    );
+  }
 
-  const blueCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.18, 0.85, 0.2),
-    new THREE.Vector3(-0.7, 1.58, 0.1),
-    new THREE.Vector3(-1.42, 1.15, -0.1),
-    new THREE.Vector3(-1.1, 0.35, 0.15),
-    new THREE.Vector3(-0.22, 0.55, 0.22)
-  ], true);
+  // 體循環真實血管路徑：左心室(右下) → 往上穿出紅色主動脈弓(頂中) → 經全身微血管(左外圍) → 匯入藍色下／上大靜脈(左側藍管) → 右心房 → 右心室
+  const systemicCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.20, 0.52, 0.24),   // 0.00 左心室起點
+    new THREE.Vector3(0.06, 0.98, 0.14),   // 主動脈瓣出口
+    new THREE.Vector3(-0.04, 1.50, 0.04),  // 紅色主動脈弓頂端（貼合 GLB 主動脈）
+    new THREE.Vector3(-0.56, 1.66, -0.02), // 主動脈降支轉彎
+    new THREE.Vector3(-1.26, 1.12, 0.04),  // 全身動脈 → 全身微血管（紅→藍換氣）
+    new THREE.Vector3(-1.20, 0.28, 0.06),  // 全身靜脈回流
+    new THREE.Vector3(-0.46, 0.16, -0.04), // 貼合 GLB 藍色下大靜脈入口
+    new THREE.Vector3(-0.42, 0.90, 0.12),  // 沿靜脈進入右心房
+    new THREE.Vector3(-0.22, 0.58, 0.22)   // 流入右心室
+  ], false);
 
-  const redTube = new THREE.Mesh(
-    new THREE.TubeGeometry(redCurve, 48, 0.018, 8, true),
-    new THREE.MeshBasicMaterial({ color: 0xEF4444, transparent: true, opacity: 0.65 })
-  );
-  const blueTube = new THREE.Mesh(
-    new THREE.TubeGeometry(blueCurve, 48, 0.018, 8, true),
-    new THREE.MeshBasicMaterial({ color: 0x3B82F6, transparent: true, opacity: 0.65 })
-  );
-  systemicGroup.add(redTube);
-  pulmonaryGroup.add(blueTube);
+  // 肺循環真實血管路徑：右心室(左下) → 往右上穿出藍色肺動脈幹(頂右藍管) → 經肺泡微血管(右外圍，藍→紅換氣) → 沿肺靜脈進入左心房 → 左心室
+  const pulmonaryCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.18, 0.56, 0.24),  // 0.00 右心室起點
+    new THREE.Vector3(0.02, 1.04, 0.20),   // 肺動脈瓣出口
+    new THREE.Vector3(0.32, 1.24, 0.16),   // 貼合 GLB 藍色肺動脈幹向右分枝
+    new THREE.Vector3(1.12, 1.32, 0.08),   // 進入肺部微血管（藍→紅換氣！）
+    new THREE.Vector3(1.18, 0.84, 0.08),   // 充氧血沿肺靜脈折返
+    new THREE.Vector3(0.56, 0.92, 0.10),   // 貼合 GLB 肺靜脈入左心房
+    new THREE.Vector3(0.28, 0.86, 0.18),   // 左心房
+    new THREE.Vector3(0.22, 0.54, 0.24)    // 流入左心室
+  ], false);
 
-  const orbGeo = new THREE.SphereGeometry(0.055, 12, 12);
-  const redMat = new THREE.MeshStandardMaterial({ color: 0xF87171, emissive: 0xDC2626, emissiveIntensity: 0.7 });
-  const blueMat = new THREE.MeshStandardMaterial({ color: 0x60A5FA, emissive: 0x2563EB, emissiveIntensity: 0.7 });
-  const redOrbs = [];
-  const blueOrbs = [];
-  for (let i = 0; i < 8; i++) {
-    const r = new THREE.Mesh(orbGeo, redMat);
-    const b = new THREE.Mesh(orbGeo, blueMat);
-    systemicGroup.add(r);
-    pulmonaryGroup.add(b);
-    redOrbs.push({ mesh: r, offset: i / 8 });
-    blueOrbs.push({ mesh: b, offset: i / 8 });
+  const sysTube = buildGradientVesselTube(systemicCurve, true);
+  const pulTube = buildGradientVesselTube(pulmonaryCurve, false);
+  systemicGroup.add(sysTube);
+  pulmonaryGroup.add(pulTube);
+
+  // 用立體方向箭頭（ConeGeometry）取代圓球，一眼看出「離心動脈 vs 回心靜脈」流向！
+  const arrowGeo = new THREE.ConeGeometry(0.052, 0.14, 10);
+  const sysArrows = [];
+  const pulArrows = [];
+  const upVec = new THREE.Vector3(0, 1, 0);
+  const colRed = new THREE.Color(0xFB7185);
+  const colRedEm = new THREE.Color(0xDC2626);
+  const colBlue = new THREE.Color(0x60A5FA);
+  const colBlueEm = new THREE.Color(0x2563EB);
+
+  for (let i = 0; i < 9; i++) {
+    const sm = new THREE.MeshStandardMaterial({ color: 0xFB7185, emissive: 0xDC2626, emissiveIntensity: 0.65, roughness: 0.35 });
+    const sa = new THREE.Mesh(arrowGeo, sm);
+    systemicGroup.add(sa);
+    sysArrows.push({ mesh: sa, mat: sm, offset: i / 9 });
+
+    const pm = new THREE.MeshStandardMaterial({ color: 0x60A5FA, emissive: 0x2563EB, emissiveIntensity: 0.65, roughness: 0.35 });
+    const pa = new THREE.Mesh(arrowGeo, pm);
+    pulmonaryGroup.add(pa);
+    pulArrows.push({ mesh: pa, mat: pm, offset: i / 9 });
   }
 
   function updateReadout() {
@@ -704,23 +746,24 @@ function mountHeartModel(containerEl, meta) {
     const ann = [];
     if (systemicGroup.visible) {
       ann.push(
-        { label: '主動脈（充氧血）', target: [0.16, 1.28, 0.12], color: '#FB7185', side: 'right', ySlot: 0.16 },
-        { label: '左心室（壁最厚）', target: [0.24, 0.52, 0.22], color: '#F43F5E', side: 'right', ySlot: 0.56 }
+        { label: '主動脈弓（充氧血・離心）', target: [-0.04, 1.48, 0.04], color: '#FB7185', side: 'left', ySlot: 0.14 },
+        { label: '上／下大靜脈（缺氧血・回心）', target: [-0.44, 1.24, 0.02], color: '#60A5FA', side: 'left', ySlot: 0.40 },
+        { label: '左心室（壁最厚・推向全身）', target: [0.24, 0.50, 0.22], color: '#F43F5E', side: 'right', ySlot: 0.66 }
       );
     }
     if (pulmonaryGroup.visible) {
       ann.push(
-        { label: '肺動脈（缺氧血）', target: [-0.18, 1.18, 0.14], color: '#60A5FA', side: 'left', ySlot: 0.18 },
-        { label: '右心室', target: [-0.24, 0.54, 0.22], color: '#38BDF8', side: 'left', ySlot: 0.56 }
+        { label: '肺動脈（缺氧血・離心！）', target: [0.22, 1.22, 0.18], color: '#38BDF8', side: 'right', ySlot: 0.16 },
+        { label: '右心室（推向肺動脈）', target: [-0.24, 0.54, 0.22], color: '#38BDF8', side: 'left', ySlot: 0.68 }
       );
     }
     stage.callouts.setAnnotations(ann);
 
     const bpm = state.rate === 'exercise' ? 135 : 72;
     const desc = {
-      both: '<strong>雙循環運作：</strong>左側心室壁最厚（推送充氧血至全身），右側負責將缺氧血送往肺部換氣。',
-      systemic: '<strong>🔴 體循環：</strong>左心室 → 主動脈（充氧血）→ 全身微血管氣體交換 → 上下大靜脈（缺氧血）→ 右心房。',
-      pulmonary: '<strong>🔵 肺循環：</strong>右心室 → 肺動脈（缺氧血）→ 肺泡微血管換氣 → 肺靜脈（充氧血）→ 左心房。'
+      both: '<strong>雙循環解剖流向：</strong>箭頭直接沿真實血管進出！左側<strong>主動脈弓（紅・離心）</strong>送充氧血至全身、經大靜脈（藍・回心）回右心；右側<strong>肺動脈（藍・離心）</strong>送缺氧血至肺部換氣、經肺靜脈（紅・回心）回左心。',
+      systemic: '<strong>🔴→🔵 體循環：</strong>左心室 → 頂部紅色<strong>主動脈弓</strong>（充氧血）→ 全身微血管氣體交換（紅轉藍）→ 左側藍色<strong>上下大靜脈</strong>（缺氧血）→ 右心房 → 右心室。',
+      pulmonary: '<strong>🔵→🔴 肺循環：</strong>右心室 → 右上藍色<strong>肺動脈</strong>（缺氧血，破除動脈必充氧迷思！）→ 肺泡微血管吸氧（藍轉紅）→ <strong>肺靜脈</strong>（充氧血）→ 左心房 → 左心室。'
     }[state.loop];
 
     stage.readout.innerHTML =
@@ -744,15 +787,38 @@ function mountHeartModel(containerEl, meta) {
   updateReadout();
 
   let flowT = 0;
+  const tanTmp = new THREE.Vector3();
+  const quatTmp = new THREE.Quaternion();
   stage.start((dt, t) => {
     const hz = state.rate === 'exercise' ? 2.25 : 1.2;
     const beat = Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * hz)), 6);
-    const s = 1 + beat * 0.045;
-    stage.modelAnchor.scale.set(s, 1 + beat * 0.025, s);
+    const s = 1 + beat * 0.04;
+    stage.modelAnchor.scale.set(s, 1 + beat * 0.02, s);
 
-    flowT = (flowT + dt * (state.rate === 'exercise' ? 0.42 : 0.22)) % 1;
-    for (const o of redOrbs) o.mesh.position.copy(redCurve.getPointAt((flowT + o.offset) % 1));
-    for (const o of blueOrbs) o.mesh.position.copy(blueCurve.getPointAt((flowT + o.offset) % 1));
+    const safeDt = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.1) : 0.016;
+    flowT = (flowT + safeDt * (state.rate === 'exercise' ? 0.36 : 0.18)) % 1;
+
+    for (const o of sysArrows) {
+      const u = Math.min(0.998, Math.max(0.002, ((flowT + o.offset) % 1 + 1) % 1));
+      o.mesh.position.copy(systemicCurve.getPointAt(u));
+      tanTmp.copy(systemicCurve.getTangentAt(u)).normalize();
+      quatTmp.setFromUnitVectors(upVec, tanTmp);
+      o.mesh.quaternion.copy(quatTmp);
+      const redW = u < 0.46 ? 1 : (u < 0.58 ? 1 - (u - 0.46) / 0.12 : 0);
+      o.mat.color.copy(colBlue).lerp(colRed, redW);
+      o.mat.emissive.copy(colBlueEm).lerp(colRedEm, redW);
+    }
+
+    for (const o of pulArrows) {
+      const u = Math.min(0.998, Math.max(0.002, ((flowT + o.offset) % 1 + 1) % 1));
+      o.mesh.position.copy(pulmonaryCurve.getPointAt(u));
+      tanTmp.copy(pulmonaryCurve.getTangentAt(u)).normalize();
+      quatTmp.setFromUnitVectors(upVec, tanTmp);
+      o.mesh.quaternion.copy(quatTmp);
+      const redW = u < 0.46 ? 0 : (u < 0.58 ? (u - 0.46) / 0.12 : 1);
+      o.mat.color.copy(colBlue).lerp(colRed, redW);
+      o.mat.emissive.copy(colBlueEm).lerp(colRedEm, redW);
+    }
   });
 
   return stage.cleanup;
