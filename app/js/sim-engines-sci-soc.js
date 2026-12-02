@@ -353,6 +353,8 @@
     var F = 62;
     var animProg = 1;         // 0..1 progressive ray-draw animation
     var photonPhase = 0;
+    var echoT = 0;            // 0..7.00 s for valley_echo mode
+    var echoPlaying = true;
     var rafId = null;
 
     var MODE_LIST = [
@@ -360,7 +362,8 @@
       { id: 'concave_lens', label: '凹透鏡(散光)' },
       { id: 'concave_mirror', label: '凹面鏡(聚光)' },
       { id: 'convex_mirror', label: '凸面鏡(散光)' },
-      { id: 'horizontal_obj', label: '進階:平躺與3D方向' }
+      { id: 'horizontal_obj', label: '進階:平躺與3D方向' },
+      { id: 'valley_echo', label: '🔊 山谷雙峭壁回聲' }
     ];
 
     var PRESETS_6 = [
@@ -506,25 +509,27 @@
       var cy = 165;
       var oh = 48;
 
-      // Principal axis
-      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(16, cy); ctx.lineTo(W - 16, cy); ctx.stroke();
+      // Principal axis (skip in valley_echo mode)
+      if (mode !== 'valley_echo') {
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(16, cy); ctx.lineTo(W - 16, cy); ctx.stroke();
 
-      // Draw optic element
-      drawOpticElement(ctx, cx, cy);
+        // Draw optic element
+        drawOpticElement(ctx, cx, cy);
 
-      // Draw F, 2F ticks
-      var marks = (mode === 'concave_mirror')
-        ? [{ x: cx - F, t: 'F' }, { x: cx - 2 * F, t: '2F' }]
-        : (mode === 'convex_mirror'
-          ? [{ x: cx - F, t: 'F' }, { x: cx + F, t: "F'" }]
-          : [{ x: cx - 2 * F, t: '2F' }, { x: cx - F, t: 'F' }, { x: cx + F, t: "F'" }, { x: cx + 2 * F, t: "2F'" }]);
-      ctx.fillStyle = '#1E242B'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
-      marks.forEach(function (m) {
-        ctx.beginPath(); ctx.arc(m.x, cy, 3.2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillText(m.t, m.x, cy + 16);
-      });
-      ctx.fillStyle = '#555E67'; ctx.fillText('O', cx + 10, cy + 16);
+        // Draw F, 2F ticks
+        var marks = (mode === 'concave_mirror')
+          ? [{ x: cx - F, t: 'F' }, { x: cx - 2 * F, t: '2F' }]
+          : (mode === 'convex_mirror'
+            ? [{ x: cx - F, t: 'F' }, { x: cx + F, t: "F'" }]
+            : [{ x: cx - 2 * F, t: '2F' }, { x: cx - F, t: 'F' }, { x: cx + F, t: "F'" }, { x: cx + 2 * F, t: "2F'" }]);
+        ctx.fillStyle = '#1E242B'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+        marks.forEach(function (m) {
+          ctx.beginPath(); ctx.arc(m.x, cy, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillText(m.t, m.x, cy + 16);
+        });
+        ctx.fillStyle = '#555E67'; ctx.fillText('O', cx + 10, cy + 16);
+      }
 
       var ray1Prog = Math.min(1, animProg * 1.5);
       var ray2Prog = Math.max(0, Math.min(1, (animProg - 0.25) * 1.5));
@@ -709,6 +714,121 @@
         ctx.fillStyle = '#6B3A08'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'left';
         ctx.fillText('🔥 3D 倒立實像三軸結論（108考古題）：', 22, 28);
         ctx.fillText('上→下 ｜ 右→左 ｜ 前→還是前！(不顛倒)', 22, 48);
+      } else if (mode === 'valley_echo') {
+        // 山谷雙峭壁多重回聲動畫（聲速 340 m/s，2.5s 第1次乙、4.5s 第2次甲、7.0s 同時到達！）
+        var xA = 56, xB = 504, groundY = 236;
+        var span = xB - xA; // 448 px = 1190 m
+        var xP = xA + span * (765 / 1190); // 344 px (距甲 765m, 距乙 425m)
+
+        // 頂部標題與即時碼表
+        ctx.fillStyle = '#1E242B'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('聲速 340 m/s｜← 往甲(橘) ｜ 往乙(藍) →', 16, 22);
+        ctx.fillStyle = '#C46838'; ctx.fillRect(W - 122, 7, 108, 22);
+        ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+        ctx.fillText('計時 t=' + echoT.toFixed(2) + 's', W - 68, 22);
+
+        // 甲峭壁（左）與乙峭壁（右）
+        ctx.fillStyle = '#DDD6E8'; ctx.strokeStyle = '#5B5070'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(14, groundY); ctx.lineTo(14, 52); ctx.lineTo(xA - 12, 46); ctx.lineTo(xA, 78); ctx.lineTo(xA, groundY); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(W - 14, groundY); ctx.lineTo(W - 14, 52); ctx.lineTo(xB + 12, 46); ctx.lineTo(xB, 78); ctx.lineTo(xB, groundY); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#332C42'; ctx.font = 'bold 16px serif'; ctx.textAlign = 'center';
+        ctx.fillText('甲', 34, 185); ctx.fillText('乙', W - 34, 185);
+
+        // 地面與某人位置虛線
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(14, groundY); ctx.lineTo(W - 14, groundY); ctx.stroke();
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(xP, 62); ctx.lineTo(xP, groundY - 40); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 畫某人（火柴人）
+        ctx.fillStyle = '#EA580C'; ctx.beginPath(); ctx.arc(xP, groundY - 34, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#3B2F4A'; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(xP, groundY - 27); ctx.lineTo(xP, groundY - 12);
+        ctx.moveTo(xP - 9, groundY - 22); ctx.lineTo(xP + 9, groundY - 22);
+        ctx.moveTo(xP, groundY - 12); ctx.lineTo(xP - 7, groundY);
+        ctx.moveTo(xP, groundY - 12); ctx.lineTo(xP + 7, groundY);
+        ctx.stroke();
+        ctx.fillStyle = '#1E242B'; ctx.font = 'bold 11.5px sans-serif';
+        ctx.fillText('某人', xP, groundY + 14);
+
+        // 輔助函式：依目前時間 echoT 繪製折線聲波（三段時間制）
+        function drawTimedWave(segs, color) {
+          ctx.save();
+          ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.4;
+          var headX = xP, headY = segs[0].y, dir = 1, active = false;
+          for (var i = 0; i < segs.length; i++) {
+            var sg = segs[i];
+            if (echoT <= sg.t0) break;
+            active = true;
+            var frac = Math.min(1, (echoT - sg.t0) / (sg.t1 - sg.t0));
+            var curX = sg.x0 + (sg.x1 - sg.x0) * frac;
+            ctx.beginPath(); ctx.moveTo(sg.x0, sg.y); ctx.lineTo(curX, sg.y); ctx.stroke();
+            if (i > 0) {
+              ctx.beginPath(); ctx.moveTo(sg.x0, segs[i - 1].y); ctx.lineTo(sg.x0, sg.y); ctx.stroke();
+            }
+            headX = curX; headY = sg.y; dir = sg.x1 >= sg.x0 ? 1 : -1;
+          }
+          if (active) {
+            // 箭頭波前
+            ctx.beginPath();
+            ctx.moveTo(headX, headY);
+            ctx.lineTo(headX - dir * 8, headY - 4.5);
+            ctx.lineTo(headX - dir * 8, headY + 4.5);
+            ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 藍路（往乙）：0~1.25s 到乙 → 1.25~4.75s 反彈過人(2.5s)到甲 → 4.75~7.0s 反彈回人(7.0s)
+        drawTimedWave([
+          { t0: 0, t1: 1.25, x0: xP, x1: xB, y: 120 },
+          { t0: 1.25, t1: 4.75, x0: xB, x1: xA, y: 134 },
+          { t0: 4.75, t1: 7.0, x0: xA, x1: xP, y: 148 }
+        ], '#2563EB');
+
+        // 橘路（往甲）：0~2.25s 到甲 → 2.25~5.75s 反彈過人(4.5s)到乙 → 5.75~7.0s 反彈回人(7.0s)
+        drawTimedWave([
+          { t0: 0, t1: 2.25, x0: xP, x1: xA, y: 74 },
+          { t0: 2.25, t1: 5.75, x0: xA, x1: xB, y: 88 },
+          { t0: 5.75, t1: 7.0, x0: xB, x1: xP, y: 102 }
+        ], '#D97706');
+
+        // 關鍵回聲時刻亮點
+        if (Math.abs(echoT - 2.5) < 0.25 || Math.abs(echoT - 4.5) < 0.25 || echoT >= 6.9) {
+          ctx.strokeStyle = echoT >= 6.9 ? '#7C3AED' : (Math.abs(echoT - 2.5) < 0.25 ? '#2563EB' : '#D97706');
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(xP, groundY - 34, 14, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        // 距離標註逐步浮現
+        if (echoT >= 2.5) {
+          ctx.strokeStyle = '#2563EB'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(xP, groundY + 26); ctx.lineTo(xB, groundY + 26); ctx.stroke();
+          ctx.fillStyle = '#FFFFFF'; ctx.fillRect((xP + xB) / 2 - 26, groundY + 17, 52, 16);
+          ctx.strokeRect((xP + xB) / 2 - 26, groundY + 17, 52, 16);
+          ctx.fillStyle = '#1D4ED8'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+          ctx.fillText('425 m', (xP + xB) / 2, groundY + 29);
+        }
+        if (echoT >= 4.5) {
+          ctx.strokeStyle = '#D97706'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(xA, groundY + 26); ctx.lineTo(xP, groundY + 26); ctx.stroke();
+          ctx.fillStyle = '#FFFFFF'; ctx.fillRect((xA + xP) / 2 - 26, groundY + 17, 52, 16);
+          ctx.strokeRect((xA + xP) / 2 - 26, groundY + 17, 52, 16);
+          ctx.fillStyle = '#B45309'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+          ctx.fillText('765 m', (xA + xP) / 2, groundY + 29);
+        }
+        if (echoT >= 6.95) {
+          ctx.strokeStyle = '#7C3AED'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(xA, groundY + 46); ctx.lineTo(xB, groundY + 46); ctx.stroke();
+          ctx.fillStyle = '#FDF3DC'; ctx.fillRect((xA + xB) / 2 - 34, groundY + 37, 68, 16);
+          ctx.strokeRect((xA + xB) / 2 - 34, groundY + 37, 68, 16);
+          ctx.fillStyle = '#6B21A8'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+          ctx.fillText('1190 m', (xA + xB) / 2, groundY + 49);
+          ctx.fillStyle = '#7C3AED'; ctx.font = 'bold 12px sans-serif';
+          ctx.fillText('★ 7s 兩路同時到達！', xP, 174);
+        }
       }
     }
 
@@ -735,6 +855,11 @@
         html = '<strong>🪞 凹面鏡（聚光，與凸透鏡是雙胞胎！）</strong>：' + descM + '<br>兩條線：① 平行光反射過同側 F；② 射向鏡心 O 遵守反射定律。';
       } else if (mode === 'convex_mirror') {
         html = '<strong>🚗 凸面鏡（散光・轉角廣角鏡／後照鏡）</strong>：不論物體在何處，平行光反射發散（延長線過另一側 F\'）＋鏡心反射，永遠在面鏡另一側 F\' 內形成 <strong>正立縮小虛像</strong>（視野更廣！）。';
+      } else if (mode === 'valley_echo') {
+        html = '<strong>🔊 聲音必考題（山谷甲、乙兩峭壁回聲）：</strong>聲速 340 m/s，2.5s 第 1 次回聲、再經 2s（共 <strong>4.5s</strong>）第 2 次回聲：<br>' +
+          '(1) 第 1 次回聲來自較近的 <strong>乙峭壁</strong>（距離 340×2.5÷2 = <strong>425 m</strong>）；第 2 次來自甲峭壁（340×4.5÷2 = <strong>765 m</strong>）。<br>' +
+          '(2) 甲→乙單程時間 ＝ <strong>(2.5 + 4.5) ÷ 2 = 3.5 秒</strong>；(3) 甲、乙總距離 ＝ 340 × 3.5 = <strong>1190 m</strong>。<br>' +
+          '(4) 兩路各來回走完 2×1190 = 2380 m → 於 <strong>7 秒（2.5 + 4.5，第 3 次回聲）同時到達某人！</strong>';
       } else {
         html = '<strong>🎯 進階考古題：平躺物體為何「前後不顛倒」？</strong><br>' +
           '在物體頭(1)尾(2)立輔助線作圖：較遠的箭頭 1 成像 1\' 較靠近透鏡，較近的箭尾 2 成像 2\' 較遠離透鏡 → 連線 2\'→1\' <strong>箭頭依然指向原本的「前」方向</strong>！故凸透鏡實像：<strong>上→下、右→左、前→還是前</strong>！';
@@ -762,6 +887,16 @@
           (preset !== 'inf' ? '<div class="slider-group" style="margin-top:4px;"><label>微調物距 u：<strong id="sol-u">' + objDist + '</strong></label><input id="sol-s" type="range" min="40" max="195" step="5" value="' + objDist + '"></div>' : '');
       } else if (mode === 'convex_mirror') {
         subHtml = '<div class="slider-group" style="margin-top:4px;"><label>移動物體位置 u：<strong id="sol-u">' + objDist + '</strong>（不論遠近皆在另一側 F\' 內成正立縮小虛像）</label><input id="sol-s" type="range" min="40" max="200" step="5" value="' + objDist + '"></div>';
+      } else if (mode === 'valley_echo') {
+        subHtml =
+          '<div style="display:flex;gap:5px;flex-wrap:wrap;width:100%;margin-top:4px;">' +
+            '<button type="button" class="btn-light echo-jump" data-t="0">0s 喊叫</button>' +
+            '<button type="button" class="btn-light echo-jump" data-t="2.5">2.5s 第1次回聲(乙)</button>' +
+            '<button type="button" class="btn-light echo-jump" data-t="4.5">4.5s 第2次回聲(甲)</button>' +
+            '<button type="button" class="btn-light echo-jump" data-t="7.0">7.0s 同時到達！</button>' +
+            '<button type="button" id="echo-toggle" class="btn-light">' + (echoPlaying ? '⏸ 暫停' : '▶ 繼續播放') + '</button>' +
+          '</div>' +
+          '<div class="slider-group" style="margin-top:4px;"><label>拖曳時間軸 t：<strong id="echo-t-lbl">' + echoT.toFixed(2) + ' s</strong>（0 ~ 7.00 s）</label><input id="echo-s" type="range" min="0" max="7" step="0.05" value="' + echoT.toFixed(2) + '"></div>';
       }
 
       p.controlsEl.innerHTML =
@@ -803,13 +938,62 @@
       }
       var rep = p.controlsEl.querySelector('#sol-replay');
       if (rep) {
-        rep.addEventListener('click', function () { animProg = 0; p.onInteract(); });
+        rep.addEventListener('click', function () {
+          if (mode === 'valley_echo') { echoT = 0; echoPlaying = true; renderControls(); }
+          else { animProg = 0; }
+          p.onInteract();
+        });
+      }
+      p.controlsEl.querySelectorAll('.echo-jump').forEach(function (jb) {
+        jb.addEventListener('click', function () {
+          echoT = parseFloat(jb.getAttribute('data-t'));
+          echoPlaying = false;
+          var es = p.controlsEl.querySelector('#echo-s');
+          var elbl = p.controlsEl.querySelector('#echo-t-lbl');
+          if (es) es.value = echoT.toFixed(2);
+          if (elbl) elbl.textContent = echoT.toFixed(2) + ' s';
+          var tg = p.controlsEl.querySelector('#echo-toggle');
+          if (tg) tg.textContent = '▶ 繼續播放';
+          p.onInteract();
+        });
+      });
+      var echoToggle = p.controlsEl.querySelector('#echo-toggle');
+      if (echoToggle) {
+        echoToggle.addEventListener('click', function () {
+          if (echoT >= 7) echoT = 0;
+          echoPlaying = !echoPlaying;
+          echoToggle.textContent = echoPlaying ? '⏸ 暫停' : '▶ 繼續播放';
+        });
+      }
+      var echoSlider = p.controlsEl.querySelector('#echo-s');
+      if (echoSlider) {
+        echoSlider.addEventListener('input', function (e) {
+          echoT = parseFloat(e.target.value);
+          echoPlaying = false;
+          var elbl = p.controlsEl.querySelector('#echo-t-lbl');
+          if (elbl) elbl.textContent = echoT.toFixed(2) + ' s';
+          var tg = p.controlsEl.querySelector('#echo-toggle');
+          if (tg) tg.textContent = '▶ 繼續播放';
+          p.onInteract();
+        });
       }
     }
 
     function loop() {
       photonPhase += 0.014;
       if (animProg < 1) animProg = Math.min(1, animProg + 0.028);
+      if (mode === 'valley_echo' && echoPlaying) {
+        echoT = Math.min(7.0, echoT + 0.022);
+        var es = p.controlsEl.querySelector('#echo-s');
+        var elbl = p.controlsEl.querySelector('#echo-t-lbl');
+        if (es) es.value = echoT.toFixed(2);
+        if (elbl) elbl.textContent = echoT.toFixed(2) + ' s';
+        if (echoT >= 7.0) {
+          echoPlaying = false;
+          var tg = p.controlsEl.querySelector('#echo-toggle');
+          if (tg) tg.textContent = '▶ 重播';
+        }
+      }
       draw();
       rafId = global.requestAnimationFrame(loop);
     }
