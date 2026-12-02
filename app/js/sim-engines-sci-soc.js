@@ -345,9 +345,9 @@
   };
 
   // 22. 凸透鏡兩條光線成像
-  // 22. 光學五大成像動態作圖實驗室（凸透鏡、凹透鏡、凹面鏡、凸面鏡、平躺物體3D方向）
+  // 22. 聲波山谷雙回聲 & 光學五大成像動態實驗室
   R.s_optics_lens = function (p) {
-    var mode = 'convex_lens'; // convex_lens | concave_lens | concave_mirror | convex_mirror | horizontal_obj
+    var mode = (p.config && p.config.defaultMode) ? p.config.defaultMode : 'valley_echo'; // valley_echo | convex_lens | concave_lens | concave_mirror | convex_mirror | horizontal_obj
     var preset = 'gt2f';      // inf | gt2f | eq2f | between | eqf | ltf
     var objDist = 145;        // F = 62 -> 2F = 124
     var F = 62;
@@ -355,15 +355,41 @@
     var photonPhase = 0;
     var echoT = 0;            // 0..7.00 s for valley_echo mode
     var echoPlaying = true;
+    var echoSoundOn = true;
+    var echoCueFlags = { c0: false, c1: false, c2: false, c3: false };
+    var audioCtx = null;
     var rafId = null;
 
+    function playEchoTone(freq, dur, dual) {
+      if (!echoSoundOn) return;
+      try {
+        var AC = global.AudioContext || global.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        var now = audioCtx.currentTime;
+        var freqs = dual ? [freq, freq * 1.25] : [freq];
+        freqs.forEach(function (fr) {
+          var osc = audioCtx.createOscillator();
+          var g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(fr, now);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.exponentialRampToValueAtTime(0.12, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + dur + 0.02);
+        });
+      } catch (e) {}
+    }
+
     var MODE_LIST = [
+      { id: 'valley_echo', label: '🔊 山谷雙峭壁回聲' },
       { id: 'convex_lens', label: '凸透鏡(聚光)' },
       { id: 'concave_lens', label: '凹透鏡(散光)' },
       { id: 'concave_mirror', label: '凹面鏡(聚光)' },
       { id: 'convex_mirror', label: '凸面鏡(散光)' },
-      { id: 'horizontal_obj', label: '進階:平躺與3D方向' },
-      { id: 'valley_echo', label: '🔊 山谷雙峭壁回聲' }
+      { id: 'horizontal_obj', label: '進階:平躺與3D方向' }
     ];
 
     var PRESETS_6 = [
@@ -856,10 +882,25 @@
       } else if (mode === 'convex_mirror') {
         html = '<strong>🚗 凸面鏡（散光・轉角廣角鏡／後照鏡）</strong>：不論物體在何處，平行光反射發散（延長線過另一側 F\'）＋鏡心反射，永遠在面鏡另一側 F\' 內形成 <strong>正立縮小虛像</strong>（視野更廣！）。';
       } else if (mode === 'valley_echo') {
-        html = '<strong>🔊 聲音必考題（山谷甲、乙兩峭壁回聲）：</strong>聲速 340 m/s，2.5s 第 1 次回聲、再經 2s（共 <strong>4.5s</strong>）第 2 次回聲：<br>' +
-          '(1) 第 1 次回聲來自較近的 <strong>乙峭壁</strong>（距離 340×2.5÷2 = <strong>425 m</strong>）；第 2 次來自甲峭壁（340×4.5÷2 = <strong>765 m</strong>）。<br>' +
-          '(2) 甲→乙單程時間 ＝ <strong>(2.5 + 4.5) ÷ 2 = 3.5 秒</strong>；(3) 甲、乙總距離 ＝ 340 × 3.5 = <strong>1190 m</strong>。<br>' +
-          '(4) 兩路各來回走完 2×1190 = 2380 m → 於 <strong>7 秒（2.5 + 4.5，第 3 次回聲）同時到達某人！</strong>';
+        var cardStyle = 'background:#FFF;border-radius:5px;padding:8px 10px;line-height:1.65;font-size:0.86rem;';
+        var s1 = echoT >= 2.5
+          ? '<div style="' + cardStyle + 'border:1.5px solid #2563EB;margin-top:6px;"><strong style="color:#1D4ED8;">步驟 1｜第 1 次回聲（2.5 s）→ (1) 來自較近的「乙峭壁」（人距乙 425 m）</strong><br>' +
+            '<strong>為什麼？</strong>同一空氣中聲速固定（340 m/s），距離越近來回越快，因此先聽到的必是較近的乙峭壁。又因聲音「去撞壁＋反彈回耳朵」走了<strong>一去一回共 2 趟</strong>，單程距離須除以 2：<code>340 × 2.5 ÷ 2 = 425 m</code>（單程 1.25 s）。</div>'
+          : '<div style="color:#64748b;margin-top:4px;">⏳ 0 ~ 2.5 s：原聲同時向左右出發，藍路先撞到較近的乙峭壁反彈…</div>';
+
+        var s2 = echoT >= 4.5
+          ? '<div style="' + cardStyle + 'border:1.5px solid #D97706;margin-top:6px;"><strong style="color:#B45309;">步驟 2｜第 2 次回聲（共經 4.5 s）→ 來自較遠的「甲峭壁」（人距甲 765 m）</strong><br>' +
+            '<strong>為什麼不是 2 秒？</strong>題目寫「2.5 秒聽到第 1 次，<strong>再經</strong> 2 秒聽到第 2 次」，代表必須把前面已過的 2.5 秒加上去：<code>2.5 + 2 = 4.5 秒</code>！這才是聲音從喊叫起算、撞甲再回耳朵的完整來回時間，故人距甲 = <code>340 × 4.5 ÷ 2 = 765 m</code>（單程 2.25 s）。</div>'
+          : '<div style="color:#94a3b8;margin-top:4px;">⏳ 等待 4.5 s：橘路撞到較遠的甲峭壁後折返中…</div>';
+
+        var s3 = echoT >= 6.95
+          ? '<div style="' + cardStyle + 'border:1.5px solid #2C6E49;margin-top:6px;"><strong style="color:#166534;">步驟 3｜(2) 甲→乙單程時間 ＝ 3.5 秒 ｜ (3) 甲、乙山谷寬度 ＝ 1190 m</strong><br>' +
+            '<strong>為什麼把兩次時間相加再除以 2？</strong>因為某人站在甲、乙之間，整段山谷寬度＝「人到甲單程」＋「人到乙單程」。已知兩次來回分別是 4.5 s 與 2.5 s，各自除以 2 得單程 <code>2.25 + 1.25 = 3.5 秒</code>，乘上聲速即得總距離 <code>340 × 3.5 = 1190 m</code>（剛好等於 <code>765 + 425</code>）。</div>' +
+            '<div style="' + cardStyle + 'border:1.5px solid #7C3AED;margin-top:6px;"><strong style="color:#6B21A8;">步驟 4｜(4) 同時聽到兩回聲 ＝ 7 秒（第 3 次回聲產生的時間）</strong><br>' +
+            '<strong>為什麼兩路聲音會在第 7 秒「完全同時」到達？</strong>聲波傳到人耳後不會停住！藍路（人→乙→人→甲→人）與橘路（人→甲→人→乙→人）雖然先後撞的峭壁相反，但<strong>兩路總共都剛好走完 2 倍山谷寬度</strong>（<code>2 × 1190 = 2380 m</code>）。速率相同、總路程完全一樣，故必同時在 <code>2380 ÷ 340 = 7 秒</code>（即 <code>2.5 + 4.5</code>）一起回到某人！</div>'
+          : '<div style="color:#94a3b8;margin-top:4px;">⏳ 4.5 ~ 7.0 s：兩路聲波穿過某人後繼續撞向對面峭壁折返，點「7.0s 同時到達！」看完整四題原因解析…</div>';
+
+        html = '<strong>🔊 聲音必考題｜山谷甲、乙兩峭壁雙回聲「逐步原因詳解」（聲速 340 m/s）</strong>' + s1 + s2 + s3;
       } else {
         html = '<strong>🎯 進階考古題：平躺物體為何「前後不顛倒」？</strong><br>' +
           '在物體頭(1)尾(2)立輔助線作圖：較遠的箭頭 1 成像 1\' 較靠近透鏡，較近的箭尾 2 成像 2\' 較遠離透鏡 → 連線 2\'→1\' <strong>箭頭依然指向原本的「前」方向</strong>！故凸透鏡實像：<strong>上→下、右→左、前→還是前</strong>！';
@@ -939,8 +980,11 @@
       var rep = p.controlsEl.querySelector('#sol-replay');
       if (rep) {
         rep.addEventListener('click', function () {
-          if (mode === 'valley_echo') { echoT = 0; echoPlaying = true; renderControls(); }
-          else { animProg = 0; }
+          if (mode === 'valley_echo') {
+            echoT = 0; echoPlaying = true;
+            echoCueFlags = { c0: false, c1: false, c2: false, c3: false };
+            renderControls(); updateReadout();
+          } else { animProg = 0; }
           p.onInteract();
         });
       }
@@ -948,19 +992,25 @@
         jb.addEventListener('click', function () {
           echoT = parseFloat(jb.getAttribute('data-t'));
           echoPlaying = false;
+          echoCueFlags = { c0: echoT >= 0.02, c1: echoT >= 2.5, c2: echoT >= 4.5, c3: echoT >= 6.95 };
           var es = p.controlsEl.querySelector('#echo-s');
           var elbl = p.controlsEl.querySelector('#echo-t-lbl');
           if (es) es.value = echoT.toFixed(2);
           if (elbl) elbl.textContent = echoT.toFixed(2) + ' s';
           var tg = p.controlsEl.querySelector('#echo-toggle');
           if (tg) tg.textContent = '▶ 繼續播放';
+          updateReadout();
           p.onInteract();
         });
       });
       var echoToggle = p.controlsEl.querySelector('#echo-toggle');
       if (echoToggle) {
         echoToggle.addEventListener('click', function () {
-          if (echoT >= 7) echoT = 0;
+          if (echoT >= 7) {
+            echoT = 0;
+            echoCueFlags = { c0: false, c1: false, c2: false, c3: false };
+            updateReadout();
+          }
           echoPlaying = !echoPlaying;
           echoToggle.textContent = echoPlaying ? '⏸ 暫停' : '▶ 繼續播放';
         });
@@ -974,6 +1024,7 @@
           if (elbl) elbl.textContent = echoT.toFixed(2) + ' s';
           var tg = p.controlsEl.querySelector('#echo-toggle');
           if (tg) tg.textContent = '▶ 繼續播放';
+          updateReadout();
           p.onInteract();
         });
       }
@@ -983,12 +1034,17 @@
       photonPhase += 0.014;
       if (animProg < 1) animProg = Math.min(1, animProg + 0.028);
       if (mode === 'valley_echo' && echoPlaying) {
+        var prevT = echoT;
         echoT = Math.min(7.0, echoT + 0.022);
+        if (!echoCueFlags.c0 && echoT >= 0.02) { echoCueFlags.c0 = true; playEchoTone(440, 0.14, false); }
+        if (!echoCueFlags.c1 && echoT >= 2.5) { echoCueFlags.c1 = true; playEchoTone(523, 0.16, false); updateReadout(); }
+        if (!echoCueFlags.c2 && echoT >= 4.5) { echoCueFlags.c2 = true; playEchoTone(587, 0.16, false); updateReadout(); }
+        if (!echoCueFlags.c3 && echoT >= 6.95) { echoCueFlags.c3 = true; playEchoTone(659, 0.28, true); updateReadout(); }
         var es = p.controlsEl.querySelector('#echo-s');
         var elbl = p.controlsEl.querySelector('#echo-t-lbl');
         if (es) es.value = echoT.toFixed(2);
         if (elbl) elbl.textContent = echoT.toFixed(2) + ' s';
-        if (echoT >= 7.0) {
+        if (echoT >= 7.0 && prevT < 7.0) {
           echoPlaying = false;
           var tg = p.controlsEl.querySelector('#echo-toggle');
           if (tg) tg.textContent = '▶ 重播';
